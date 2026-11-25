@@ -1,16 +1,17 @@
 ! Author: Daniel N. Blaschke
 ! Copyright (c) 2018, Triad National Security, LLC. All rights reserved.
-! Date: July 28, 2026 - Nov. 24, 2026
+! Date: July 28, 2026 - Nov. 25, 2026
 
 !> contains optimiziation algorithms to be used in `computevcrit()` calculations
 module dislocdyn_opt
-  implicit none
+  implicit none (type,external)
   abstract interface
     pure function callback_func(x) result(y)
     use dislocdyn_parameters, only : sel
+    implicit none (type,external)
       real(sel), intent(in) :: x
       real(sel) :: y
-    end function
+    end function callback_func
   end interface
   contains
     !> brute force algorithm: devide the 1D space u-l into n0 points, evaluate fct and find the smallest value
@@ -59,7 +60,7 @@ module dislocdyn_opt
     end function minimize_simple
 
     !> devide the 1D space u-l into n intervals, call fmin() (from fmin_module) for each interval and evaluate the fct(x) at
-    !> the end points as well as the points separating the n intervals. Return x for the smallest result. If n=1, the only 
+    !> the end points as well as the points separating the n intervals. Return x for the smallest result. If n=1, the only
     !> difference to calling fmin() directly is the additional check if fct(l) or fct(u) is even smaller.
     !> Option 0<=olap<1/2 defines the fraction of an interval that is included also in its neighboring fmin() call
     function minimize_fmin(fct,l,u,tol,n,overlap) result(x)
