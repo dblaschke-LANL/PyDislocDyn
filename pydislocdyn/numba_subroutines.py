@@ -1,6 +1,6 @@
 # Author: Daniel N. Blaschke
 # Copyright (c) 2018, Triad National Security, LLC. All rights reserved.
-# Date: Sept. 15, 2025 - Sept. 30, 2026
+# Date: Sept. 15, 2025 - Dec. 10, 2026
 '''This submodule contains various subroutines that are accelerated using just-in-time compiler numba.
 For the Fortran-implementation of these subroutines, see subroutines.f90.'''
 
@@ -74,7 +74,8 @@ def elbrak1d(A, B, elC):
     return AB
 
 
-@jit(forceobj=True)  ## calls preventing nopython mode: np.dot with arrays >2D, np.moveaxis(), np.linalg.inv with 3-D array arguments, and raise ValueError / debug option
+# calls preventing nopython mode: np.dot with arrays >2D, np.moveaxis(), np.linalg.inv with 3-D array arguments, and raise ValueError / debug option
+@jit(forceobj=True)
 def computeuij(beta, C2, Cv, b, M, N, phi, r=None, nogradient=False, debug=False):
     '''Compute the dislocation displacement gradient field according to the integral method (which in turn is based on the Stroh method).
     This function returns a 3x3xNthetaxNphi dimensional array (where the latter two dimensions encode the discretized dependence on theta and phi as explained below),
@@ -147,7 +148,9 @@ def computeuij(beta, C2, Cv, b, M, N, phi, r=None, nogradient=False, debug=False
                 for p in range(3):
                     tmpu[j, th] += NNinv[j, p, th] * B[p, th] - S[j, p, th] * Sb[p, th]
         uiphi = cumtrapz(tmpu, x=phi, initial=0)
-        uij = np.moveaxis(np.reshape(np.outer(np.ones(Nr), uiphi) - np.outer(np.log(r / r0), np.outer(Sb, np.ones(Nphi))), (Nr, 3, Ntheta, Nphi)), 0, -2)
+        uij = np.moveaxis(
+            np.reshape(np.outer(np.ones(Nr), uiphi) - np.outer(np.log(r / r0), np.outer(Sb, np.ones(Nphi))), (Nr, 3, Ntheta, Nphi)), 0, -2
+        )
     else:
         uij = np.zeros((3, 3, Ntheta, Nphi))
         for th in range(Ntheta):
@@ -239,8 +242,16 @@ def accscrew_xyintegrand(x, y, t, xpr, a, B, C, Ct, ABC, cA, xcomp):
         integrand = stepfct * ((x - xpr - y * B / (2 * C)) * y / Rpr**4) * (tau_min_R + tau**2 * (ABC / Ct) / tau_min_R)
         integrand -= stepfct2 * ((x - xpr - y * B / (2 * C)) * y / Rpr**4) * (tau_min_R2 + tau2**2 * (ABC / Ct) / tau_min_R2)  ## subtract pole
     else:
-        integrand = stepfct * (1 / Rpr**4) * ((tau**2 * y**2 * ABC / Ct**2 - (x - xpr) * y * (B / (2 * C)) * Rpr**2 / (Ct * cA**2)) / tau_min_R - (x - xpr) ** 2 * (tau_min_R))
-        integrand -= stepfct2 * (1 / Rpr**4) * ((tau2**2 * y**2 * ABC / Ct**2 - (x - xpr) * y * (B / (2 * C)) * Rpr**2 / (Ct * cA**2)) / tau_min_R2 - (x - xpr) ** 2 * tau_min_R2)
+        integrand = (
+            stepfct
+            * (1 / Rpr**4)
+            * ((tau**2 * y**2 * ABC / Ct**2 - (x - xpr) * y * (B / (2 * C)) * Rpr**2 / (Ct * cA**2)) / tau_min_R - (x - xpr) ** 2 * (tau_min_R))
+        )
+        integrand -= (
+            stepfct2
+            * (1 / Rpr**4)
+            * ((tau2**2 * y**2 * ABC / Ct**2 - (x - xpr) * y * (B / (2 * C)) * Rpr**2 / (Ct * cA**2)) / tau_min_R2 - (x - xpr) ** 2 * tau_min_R2)
+        )
     return integrand
 
 
@@ -254,7 +265,14 @@ def vlim_of_phi(phi, i, C2, norm, m0, n0):
     P3 = -np.trace(MM) / 3  ## = P/3 in notation of Barnett
     Q = 0.5 * (9 * P3**2 - np.trace(MM @ MM))
     # R = -np.linalg.det(MM)
-    R = -(MM[0, 0] * MM[1, 1] * MM[2, 2] + MM[0, 2] * MM[1, 0] * MM[2, 1] + MM[0, 1] * MM[1, 2] * MM[2, 0] - MM[0, 2] * MM[1, 1] * MM[2, 0] - MM[0, 0] * MM[1, 2] * MM[2, 1] - MM[0, 1] * MM[1, 0] * MM[2, 2])
+    R = -(
+        MM[0, 0] * MM[1, 1] * MM[2, 2]
+        + MM[0, 2] * MM[1, 0] * MM[2, 1]
+        + MM[0, 1] * MM[1, 2] * MM[2, 0]
+        - MM[0, 2] * MM[1, 1] * MM[2, 0]
+        - MM[0, 0] * MM[1, 2] * MM[2, 1]
+        - MM[0, 1] * MM[1, 0] * MM[2, 2]
+    )
     sqrta = np.sqrt(P3**2 - Q / 3)  ## =sqrt(-a/3) in notation of Barnett
     d = 2 * P3**3 - Q * P3 + R
     gamma = -0.5 * d / sqrta**3

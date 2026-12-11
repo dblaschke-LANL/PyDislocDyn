@@ -1,6 +1,6 @@
 # Author: Daniel N. Blaschke
 # Copyright (c) 2018, Triad National Security, LLC. All rights reserved.
-# Date: Nov. 5, 2017 - Nov. 5, 2026
+# Date: Nov. 5, 2017 - Dec. 10, 2026
 """This module contains various utility functions used by other submodules."""
 
 #################################
@@ -109,7 +109,9 @@ try:
         ompthreads = fsub.dislocdyn_utilities.ompinfo
         fsub.version = int(fsub.dislocdyn_parameters.version)
     else:
-        print("Error: the subroutines module is outdated, please re-compile by calling pydislocdy.utilities.compilefortranmodule() and reloading pydislocdyn")
+        print(
+            "Error: the subroutines module is outdated, please re-compile by calling pydislocdy.utilities.compilefortranmodule() and reloading pydislocdyn"
+        )
 except ImportError:
     pass
 
@@ -117,7 +119,8 @@ try:
     from joblib import Parallel, delayed
 
     ## choose how many cpu-cores are used for the parallelized calculations (also allowed: -1 = all available, -2 = all but one, etc.):
-    Ncores = max(1, int(Ncpus / max(2, ompthreads())))  ## don't overcommit, ompthreads()=# of threads used by OpenMP subroutines (or 0 if no OpenMP is used)
+    Ncores = max(1, int(Ncpus / max(2, ompthreads())))
+    ## don't overcommit, ompthreads()=# of threads used by OpenMP subroutines (or 0 if no OpenMP is used)
     ## use half of the available cpus (on systems with hyperthreading this corresponds to the number of physical cpu cores)
 except ImportError:
     print("WARNING: module 'joblib' not found, will run on only one core\n")
@@ -299,7 +302,12 @@ def dumpinputfile(data, fname):
 def init_parser(usage=f"\n{sys.argv[0]} <options> <inputfile(s)>\n\n", **kwargs):
     '''initializes an instance of an argparse.ArgumentParser() class with some default options, allowing additional arguments to be passed via **kwargs.'''
     parser = argparse.ArgumentParser(usage=usage, formatter_class=argparse.ArgumentDefaultsHelpFormatter, fromfile_prefix_chars='@', **kwargs)
-    parser.add_argument('-Ncores', '--Ncores', type=int, help='set the number of cores to use for joblib parallelization; will be auto-adjusted for optimal performance unless set by the user')
+    parser.add_argument(
+        '-Ncores',
+        '--Ncores',
+        type=int,
+        help='set the number of cores to use for joblib parallelization; will be auto-adjusted for optimal performance unless set by the user',
+    )
     parser.add_argument('-skip_plots', '--skip_plots', action='store_true', help='as its name suggests, plots are skipped if this is set')
     return parser
 
@@ -424,7 +432,21 @@ def rotaround(v, s, c):
     return out
 
 
-def plotuij(uij, r, phi, lim=(-1, 1), showplt=True, title=None, savefig=False, fntsize=11, axis=(-0.5, 0.5, -0.5, 0.5), figsize=(3.5, 4.0), cmap=plt.cm.rainbow, showcontour=False, **kwargs):
+def plotuij(
+    uij,
+    r,
+    phi,
+    lim=(-1, 1),
+    showplt=True,
+    title=None,
+    savefig=False,
+    fntsize=11,
+    axis=(-0.5, 0.5, -0.5, 0.5),
+    figsize=(3.5, 4.0),
+    cmap=plt.cm.rainbow,
+    showcontour=False,
+    **kwargs,
+):
     '''Generates a heat map plot of a 2-dim. dislocation field, where the x and y axes are in units of Burgers vectors and
     the color-encoded values are dimensionless displacement gradients.
     Required parameters are the 2-dim. array for the displacement gradient field, uij, as well as arrays r and phi for
@@ -510,7 +532,9 @@ def read_dislocdyn_output(fname, postprocess=False):
                 nrows = i - skiprows
                 if i == len(f1lines) - 1:
                     nrows += 1
-                out[key][subkey] = pd.read_csv(fname, skiprows=skiprows, header=None, nrows=nrows, sep=r"\s+", index_col=0, names=columns).rename_axis(ind)
+                out[key][subkey] = pd.read_csv(
+                    fname, skiprows=skiprows, header=None, nrows=nrows, sep=r"\s+", index_col=0, names=columns
+                ).rename_axis(ind)
                 subkey = columns = None
                 skiprows = nrows = 0
     if not postprocess:
@@ -618,7 +642,31 @@ class material_data:
                     case 'cubic' | 'fcc' | 'bcc':
                         (data['c111'], data['c112'], data['c123'], data['c144'], data['c166'], data['c456']) = str_to_array(data.pop('cijk'))
                     case 'hcp':
-                        (data['c111'], data['c112'], data['c113'], data['c123'], data['c133'], data['c144'], data['c155'], data['c222'], data['c333'], data['c344']) = str_to_array(data.pop('cijk'))
+                        (
+                            data['c111'],
+                            data['c112'],
+                            data['c113'],
+                            data['c123'],
+                            data['c133'],
+                            data['c144'],
+                            data['c155'],
+                            data['c222'],
+                            data['c333'],
+                            data['c344'],
+                        ) = str_to_array(data.pop('cijk'))
                     case 'tetr':
-                        (data['c111'], data['c112'], data['c113'], data['c123'], data['c133'], data['c144'], data['c155'], data['c166'], data['c333'], data['c344'], data['c366'], data['c456']) = str_to_array(data.pop('cijk'))
+                        (
+                            data['c111'],
+                            data['c112'],
+                            data['c113'],
+                            data['c123'],
+                            data['c133'],
+                            data['c144'],
+                            data['c155'],
+                            data['c166'],
+                            data['c333'],
+                            data['c344'],
+                            data['c366'],
+                            data['c456'],
+                        ) = str_to_array(data.pop('cijk'))
         return data

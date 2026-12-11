@@ -1,7 +1,7 @@
 # Compute various properties of a moving dislocation
 # Author: Daniel N. Blaschke
 # Copyright (c) 2018, Triad National Security, LLC. All rights reserved.
-# Date: Nov. 3, 2017 - Dec. 2, 2026
+# Date: Nov. 3, 2017 - Dec. 10, 2026
 """This submodule contains the Dislocation class which inherits from the StrohGeometry class and the metal_props class.
 As such, it is the most complete class to compute properties of dislocations, both steady state and accelerating.
 Additionally, the Dislocation class can calculate properties like limiting velocities of dislocations. We also define
@@ -33,7 +33,22 @@ class Dislocation(StrohGeometry, metal_props):
     '''This class has all properties and methods of classes StrohGeometry and metal_props, as well as some additional methods: computevcrit, findvcrit_smallest, findRayleigh.
     If optional keyword Miller is set to True, b and n0 are interpreted as Miller indices (and Cartesian otherwise); note since n0 defines a plane its Miller indices are in reziprocal space.'''
 
-    def __init__(self, b, n0, theta=[0, np.pi / 2], Nphi=500, sym='iso', name='some_crystal', Miller=False, lat_a=None, lat_b=None, lat_c=None, lat_alpha=None, lat_beta=None, lat_gamma=None):
+    def __init__(
+        self,
+        b,
+        n0,
+        theta=[0, np.pi / 2],
+        Nphi=500,
+        sym='iso',
+        name='some_crystal',
+        Miller=False,
+        lat_a=None,
+        lat_b=None,
+        lat_c=None,
+        lat_alpha=None,
+        lat_beta=None,
+        lat_gamma=None,
+    ):
         metal_props.__init__(self, sym, name)
         if lat_a is not None:
             self.ac = lat_a
@@ -82,7 +97,9 @@ class Dislocation(StrohGeometry, metal_props):
             if self.sym == 'iso':
                 self.C2_aligned[th] = self.C2  ## avoids rounding errors in the isotropic case where C2 shouldn't change
             else:
-                self.C2_aligned[th] = Voigt(np.dot(self.rot[th], np.dot(self.rot[th], np.dot(self.rot[th], np.dot(UnVoigt(self.C2), self.rot[th].T)))))
+                self.C2_aligned[th] = Voigt(
+                    np.dot(self.rot[th], np.dot(self.rot[th], np.dot(self.rot[th], np.dot(UnVoigt(self.C2), self.rot[th].T))))
+                )
 
     def computevcrit_barnett(self, theta_list=None, setvcrit=True):
         '''Computes the limiting velocities following Barnett et al., J. Phys. F, 3 (1973) 1083, sec. 5.
@@ -155,7 +172,8 @@ class Dislocation(StrohGeometry, metal_props):
                 if ((c11 * c22 - c12**2 - 2 * c12 * c66) - (c22 + c66) * min(c66, c11)) / (c22 * c66) < 0:
                     ## analytic solution to Re(lambda=0) in eq. (39) (with sp.solve); sqrt below is real because of if statement above:
                     minval = (
-                        2 * np.sqrt(c22 * c66 * (-c11 * c22 + c11 * c66 + c12**2 + 2 * c12 * c66 + c22 * c66)) * (c12 + c66) - (-c11 * c22**2 + c11 * c22 * c66 + c12**2 * c22 + c12**2 * c66 + 2 * c12 * c22 * c66 + 2 * c12 * c66**2 + 2 * c22 * c66**2)
+                        2 * np.sqrt(c22 * c66 * (-c11 * c22 + c11 * c66 + c12**2 + 2 * c12 * c66 + c22 * c66)) * (c12 + c66)
+                        - (-c11 * c22**2 + c11 * c22 * c66 + c12**2 * c22 + c12**2 * c66 + 2 * c12 * c22 * c66 + 2 * c12 * c66**2 + 2 * c22 * c66**2)
                     ) / ((c22 - c66) ** 2)
                     # print(self.name,"q is negative",np.sqrt(minval/self.rho),np.sqrt(np.array([c66,c11])/self.rho))
                     self.vcrit_edge = min(self.vcrit_edge, np.sqrt(minval / self.rho))
@@ -180,7 +198,9 @@ class Dislocation(StrohGeometry, metal_props):
                     if rv2limit_sol.success and len(rv2limit_sol.x) == 1:
                         self.vcrit_edge = np.sqrt(rv2limit[0] / self.rho)
                     else:
-                        print(f'Warning: {self.name}.computevcrit_edge() (resp. scipy.optimize.root()) failed, debug info: {rv2limit_sol=}, {np.sqrt(rv2limit[0]/self.rho)=}, {f(rv2limit)=}')
+                        print(
+                            f'Warning: {self.name}.computevcrit_edge() (resp. scipy.optimize.root()) failed, debug info: {rv2limit_sol=}, {np.sqrt(rv2limit[0]/self.rho)=}, {f(rv2limit)=}'
+                        )
             else:
                 norm = self.C2[3, 3] / self.rho
                 C2 = UnVoigt(self.C2_aligned_edge / self.C2[3, 3])
@@ -272,14 +292,25 @@ class Dislocation(StrohGeometry, metal_props):
                 testsum = self.C2_aligned_edge[0, 5] + self.C2_aligned_edge[1, 5]  ## check for additional symmetry requirements
                 if (not isinstance(testsum, sp.Expr) or len(testsum.free_symbols) == 0) and testsum < 1e-12:
                     cii = sp.Min(c66, c11)
-                    vcrit_edge_1 = [sp.simplify(roundcoeff(sp.simplify(sp.sqrt(c66 / self.rho)))), sp.simplify(roundcoeff(sp.simplify(sp.sqrt(c11 / self.rho))))]
+                    vcrit_edge_1 = [
+                        sp.simplify(roundcoeff(sp.simplify(sp.sqrt(c66 / self.rho)))),
+                        sp.simplify(roundcoeff(sp.simplify(sp.sqrt(c11 / self.rho)))),
+                    ]
                     q = sp.simplify(roundcoeff(sp.simplify(((c11 * c22 - c12**2 - 2 * c12 * c66) - (c22 + c66) * cii) / (c22 * c66))))
                     minval = sp.simplify(
                         roundcoeff(
                             sp.simplify(
                                 (
                                     2 * sp.sqrt(c22 * c66 * (-c11 * c22 + c11 * c66 + c12**2 + 2 * c12 * c66 + c22 * c66)) * (c12 + c66)
-                                    - (-c11 * c22**2 + c11 * c22 * c66 + c12**2 * c22 + c12**2 * c66 + 2 * c12 * c22 * c66 + 2 * c12 * c66**2 + 2 * c22 * c66**2)
+                                    - (
+                                        -c11 * c22**2
+                                        + c11 * c22 * c66
+                                        + c12**2 * c22
+                                        + c12**2 * c66
+                                        + 2 * c12 * c22 * c66
+                                        + 2 * c12 * c66**2
+                                        + 2 * c22 * c66**2
+                                    )
                                 )
                                 / ((c22 - c66) ** 2)
                             )
@@ -312,8 +343,12 @@ class Dislocation(StrohGeometry, metal_props):
         if self.vcrit_all is None or self.vcrit_all.shape[1] < 11:
             self.computevcrit(theta=np.linspace(self.theta[0], self.theta[-1], 11), set_screwedge=False, setvcrit=False)
         vcrit_smallest = np.nanmin(self.vcrit_all[1])
-        thind = np.where(self.vcrit_all[1] == vcrit_smallest)[0][0]  ## find index of theta so that we may pass tighter bounds to minimize_scalar below for more accurate (and faster) results
-        bounds = (max(-np.pi / 2, self.vcrit_all[0][max(0, thind - 1)]), min(np.pi / 2, self.vcrit_all[0][min(thind + 1, len(self.vcrit_all[0]) - 1)]))
+        # find index of theta so that we may pass tighter bounds to minimize_scalar below for more accurate (and faster) results:
+        thind = np.where(self.vcrit_all[1] == vcrit_smallest)[0][0]
+        bounds = (
+            max(-np.pi / 2, self.vcrit_all[0][max(0, thind - 1)]),
+            min(np.pi / 2, self.vcrit_all[0][min(thind + 1, len(self.vcrit_all[0]) - 1)]),
+        )
 
         def f(x):
             return np.min(self.computevcrit_barnett(theta_list=[x], setvcrit=False))
@@ -365,13 +400,16 @@ class Dislocation(StrohGeometry, metal_props):
                     print(f"Failed for {self.name}, {th=}: Rayleigh not found; {result.fun=}, {bounds=}, {result.x=}\n")
                 else:
                     Rayleigh[th] = result.x * np.sqrt(norm / self.rho)
-                Rayleigh[th] = min(Rayleigh[th], vcrit[th])  ## if our algorithm slighlty overshoots, correct (we have 1 per mille tolerance in fall-back bounds above)
+                # if our algorithm slighlty overshoots, correct (we have 1 per mille tolerance in fall-back bounds above):
+                Rayleigh[th] = min(Rayleigh[th], vcrit[th])
             else:
                 Rayleigh[th] = result.x * np.sqrt(norm / self.rho)
         self.Rayleigh = Rayleigh
         return Rayleigh
 
-    def computeuij_acc_screw(self, a, beta, burgers=None, rho=None, C2_aligned=None, phi=None, r=None, eta_kw=None, etapr_kw=None, t=None, shift=None, **kwargs):
+    def computeuij_acc_screw(
+        self, a, beta, burgers=None, rho=None, C2_aligned=None, phi=None, r=None, eta_kw=None, etapr_kw=None, t=None, shift=None, **kwargs
+    ):
         '''Computes the displacement gradient of an accelerating screw dislocation (based on  J. Mech. Phys. Solids 152 (2021) 104448, resp. arxiv.org/abs/2009.00167).
         For now, it is implemented only for slip systems with the required symmetry properties, that is the plane perpendicular to the dislocation line must be a reflection plane.
         In particular, a=acceleration, beta=v/c_A is a normalized velocity where v=a*t (i.e. time is represented in terms of the current normalized velocity beta as t=v/a = beta*c_A/a),
@@ -410,9 +448,27 @@ class Dislocation(StrohGeometry, metal_props):
         if not CheckReflectionSymmetry(self.C2_aligned[scrind]):
             raise ValueError("not implemented - slip plane is not a reflection plane")
         ## change sign to match Stroh convention of steady state counter part:
-        self.uij_acc_screw_aligned = -computeuij_acc_screw(a, beta, burgers, C2_aligned[scrind], rho, phi, r, eta_kw=eta_kw, etapr_kw=etapr_kw, t=t, shift=shift, **kwargs)
+        self.uij_acc_screw_aligned = -computeuij_acc_screw(
+            a, beta, burgers, C2_aligned[scrind], rho, phi, r, eta_kw=eta_kw, etapr_kw=etapr_kw, t=t, shift=shift, **kwargs
+        )
 
-    def computeuij_acc_edge(self, a, beta, burgers=None, rho=None, C2_aligned=None, phi=None, r=None, eta_kw=None, etapr_kw=None, t=None, shift=None, beta_normalization=1, force_static=False, **kwargs):
+    def computeuij_acc_edge(
+        self,
+        a,
+        beta,
+        burgers=None,
+        rho=None,
+        C2_aligned=None,
+        phi=None,
+        r=None,
+        eta_kw=None,
+        etapr_kw=None,
+        t=None,
+        shift=None,
+        beta_normalization=1,
+        force_static=False,
+        **kwargs,
+    ):
         '''Computes the displacement gradient of an accelerating edge dislocation.
         For now, it is implemented only for slip systems with the required symmetry properties, that is the plane perpendicular to the dislocation line must be a reflection plane.
         In particular, a=acceleration, beta=v/c_A is a normalized velocity where v=a*t (i.e. time is represented in terms of the current normalized velocity beta as t=v/a = beta*c_A/a).,
@@ -449,7 +505,21 @@ class Dislocation(StrohGeometry, metal_props):
             phi = self.phi
         if not CheckReflectionSymmetry(self.C2_aligned[edgeind]):
             raise ValueError("not implemented - slip plane is not a reflection plane")
-        self.uij_acc_edge_aligned = computeuij_acc_edge(a, beta, burgers, C2_aligned[edgeind], rho, phi, r, eta_kw=eta_kw, etapr_kw=etapr_kw, t=t, shift=shift, beta_normalization=beta_normalization, **kwargs)
+        self.uij_acc_edge_aligned = computeuij_acc_edge(
+            a,
+            beta,
+            burgers,
+            C2_aligned[edgeind],
+            rho,
+            phi,
+            r,
+            eta_kw=eta_kw,
+            etapr_kw=etapr_kw,
+            t=t,
+            shift=shift,
+            beta_normalization=beta_normalization,
+            **kwargs,
+        )
         ## workaround while static part is not yet implemented:
         if beta_normalization == 1:
             C2 = UnVoigt(self.C2 / C2_aligned[edgeind][3, 3])
@@ -628,7 +698,9 @@ class Dislocation(StrohGeometry, metal_props):
                     else:
                         # double check number of real eigenvalues (method above only works for one pair out of three)
                         checkdet = roundcoeff(thedet.subs(rv2, vRF.x))
-                        eigenvals = np.array(roundcoeff(sp.Matrix(sp.solve(checkdet.subs({p**6: rv2**3, p**4: rv2**2, p**2: rv2}), rv2))), dtype=complex)
+                        eigenvals = np.array(
+                            roundcoeff(sp.Matrix(sp.solve(checkdet.subs({p**6: rv2**3, p**4: rv2**2, p**2: rv2}), rv2))), dtype=complex
+                        )
                         if (int(sum(eigenvals.real > 0)[0]) != 1) and (float(sum(eigenvals.imag**2)[0]) > 1e-15):
                             print(f"Error: unexpected number of real eigenvalues detected: \n{eigenvals=}")
                             if verbose:
@@ -642,7 +714,8 @@ class Dislocation(StrohGeometry, metal_props):
                 return out
 
             out = self.vRF = None
-            if burg is None:  # bypass for mixed or partial disloc. (not supported yet) TODO: check if we really never have a solution here for mixed dislocs.
+            # bypass for mixed or partial disloc. (not supported yet) TODO: check if we really never have a solution here for mixed dislocs.
+            if burg is None:
                 if verbose:
                     print("searching in the 2nd transonic regime ...")
                 vRF = optimize.minimize_scalar(L2_of_beta2, method='bounded', bounds=bounds)
@@ -679,7 +752,24 @@ class Dislocation(StrohGeometry, metal_props):
                 print(f"Failed: could not find a solution for vRF of {self.name}")
         return self.vRF
 
-    def plotdisloc(self, beta=None, character='screw', component=[2, 0], a=None, eta_kw=None, etapr_kw=None, t=None, shift=None, fastapprox=True, Nr=250, nogradient=False, skipcalc=False, showplt=False, savefig=True, **kwargs):
+    def plotdisloc(
+        self,
+        beta=None,
+        character='screw',
+        component=[2, 0],
+        a=None,
+        eta_kw=None,
+        etapr_kw=None,
+        t=None,
+        shift=None,
+        fastapprox=True,
+        Nr=250,
+        nogradient=False,
+        skipcalc=False,
+        showplt=False,
+        savefig=True,
+        **kwargs,
+    ):
         '''Calculates and generates a plot of the requested component of the dislocation displacement gradient; plotting is done by the function plotuij().
         Optional arguments are: the normalized velocity 'beta'=v/self.ct (defaults to self.beta, assuming one of the .computeuij() methods were called earlier).
         'character' is either 'edge', 'screw' (default), or an index of self.theta, and 'component' is
@@ -734,7 +824,18 @@ class Dislocation(StrohGeometry, metal_props):
                 uijtoplot = self.uk_aligned[component, index]
         elif character == 'screw' and not nogradient:
             if not skipcalc:
-                self.computeuij_acc_screw(a, beta, burgers=self.burgers, fastapprox=fastapprox, r=r * self.burgers, beta_normalization=self.ct, eta_kw=eta_kw, etapr_kw=etapr_kw, t=t, shift=shift)
+                self.computeuij_acc_screw(
+                    a,
+                    beta,
+                    burgers=self.burgers,
+                    fastapprox=fastapprox,
+                    r=r * self.burgers,
+                    beta_normalization=self.ct,
+                    eta_kw=eta_kw,
+                    etapr_kw=etapr_kw,
+                    t=t,
+                    shift=shift,
+                )
             if a is None:
                 acc = '_of_t'
             else:
@@ -743,7 +844,9 @@ class Dislocation(StrohGeometry, metal_props):
             uijtoplot = self.uij_acc_screw_aligned[component[0], component[1]]
         elif character == 'edge' and not nogradient:
             if not skipcalc:
-                self.computeuij_acc_edge(a, beta, burgers=self.burgers, r=r * self.burgers, beta_normalization=self.ct, eta_kw=eta_kw, etapr_kw=etapr_kw, t=t, shift=shift)
+                self.computeuij_acc_edge(
+                    a, beta, burgers=self.burgers, r=r * self.burgers, beta_normalization=self.ct, eta_kw=eta_kw, etapr_kw=etapr_kw, t=t, shift=shift
+                )
             if a is None:
                 acc = '_of_t'
             else:
@@ -845,12 +948,36 @@ def accscrew_xyintegrand_dyn(x, y, t, xpr, B, C, Ct, ABC, cA, eta_kw, etapr_kw, 
         integrand = stepfct * ((x - xpr - y * B / (2 * C)) * y / Rpr**4) * (tau_min_R + tau**2 * (ABC / Ct) / tau_min_R)
         integrand -= stepfct2 * ((x - xpr - y * B / (2 * C)) * y / Rpr**4) * (tau_min_R2 + tau2**2 * (ABC / Ct) / tau_min_R2)  ## subtract pole
     else:
-        integrand = stepfct * (1 / Rpr**4) * ((tau**2 * y**2 * ABC / Ct**2 - (x - xpr) * y * (B / (2 * C)) * Rpr**2 / (Ct * cA**2)) / tau_min_R - (x - xpr) ** 2 * (tau_min_R))
-        integrand -= stepfct2 * (1 / Rpr**4) * ((tau2**2 * y**2 * ABC / Ct**2 - (x - xpr) * y * (B / (2 * C)) * Rpr**2 / (Ct * cA**2)) / tau_min_R2 - (x - xpr) ** 2 * tau_min_R2)
+        integrand = (
+            stepfct
+            * (1 / Rpr**4)
+            * ((tau**2 * y**2 * ABC / Ct**2 - (x - xpr) * y * (B / (2 * C)) * Rpr**2 / (Ct * cA**2)) / tau_min_R - (x - xpr) ** 2 * (tau_min_R))
+        )
+        integrand -= (
+            stepfct2
+            * (1 / Rpr**4)
+            * ((tau2**2 * y**2 * ABC / Ct**2 - (x - xpr) * y * (B / (2 * C)) * Rpr**2 / (Ct * cA**2)) / tau_min_R2 - (x - xpr) ** 2 * tau_min_R2)
+        )
     return integrand
 
 
-def computeuij_acc_screw(a, beta, burgers, C2_aligned, rho, phi, r, eta_kw=None, etapr_kw=None, t=None, shift=None, deltat=1e-3, fastapprox=False, beta_normalization=1, epsilon=2e-16):
+def computeuij_acc_screw(
+    a,
+    beta,
+    burgers,
+    C2_aligned,
+    rho,
+    phi,
+    r,
+    eta_kw=None,
+    etapr_kw=None,
+    t=None,
+    shift=None,
+    deltat=1e-3,
+    fastapprox=False,
+    beta_normalization=1,
+    epsilon=2e-16,
+):
     '''For now, only pure screw is implemented for slip systems with the required symmetry properties.
     a=acceleration, beta=v/c_A where v=a*t (i.e. time is represented in terms of the current normalized velocity beta as t=v/a = beta*c_A/a).
     C2_aligned is the tensor of SOECs in Voigt notation rotated into coordinates aligned with the dislocation.
@@ -896,12 +1023,40 @@ def computeuij_acc_screw(a, beta, burgers, C2_aligned, rho, phi, r, eta_kw=None,
             Y[ri, ph] = y
             if not fastapprox and eta_kw is None:  ## allow bypassing
                 for ti in range(2):
-                    uxz[ri, ph, ti] = integrate.quad(lambda xpr: accscrew_xyintegrand(x, y, tv[ti], xpr, a, B, C, Ct, ABC, cA, True), 0, np.inf, epsabs=quadepsabs, epsrel=quadepsrel, limit=quadlimit)[0]
-                    uyz[ri, ph, ti] = integrate.quad(lambda xpr: accscrew_xyintegrand(x, y, tv[ti], xpr, a, B, C, Ct, ABC, cA, False), 0, np.inf, epsabs=quadepsabs, epsrel=quadepsrel, limit=quadlimit)[0]
+                    uxz[ri, ph, ti] = integrate.quad(
+                        lambda xpr: accscrew_xyintegrand(x, y, tv[ti], xpr, a, B, C, Ct, ABC, cA, True),
+                        0,
+                        np.inf,
+                        epsabs=quadepsabs,
+                        epsrel=quadepsrel,
+                        limit=quadlimit,
+                    )[0]
+                    uyz[ri, ph, ti] = integrate.quad(
+                        lambda xpr: accscrew_xyintegrand(x, y, tv[ti], xpr, a, B, C, Ct, ABC, cA, False),
+                        0,
+                        np.inf,
+                        epsabs=quadepsabs,
+                        epsrel=quadepsrel,
+                        limit=quadlimit,
+                    )[0]
             elif not fastapprox:  ## allow bypassing
                 for ti in range(2):
-                    uxz[ri, ph, ti] = integrate.quad(lambda xpr: accscrew_xyintegrand_dyn(x, y, tv[ti], xpr, B, C, Ct, ABC, cA, eta_kw, etapr_kw, True), 0, np.inf, epsabs=quadepsabs, epsrel=quadepsrel, limit=quadlimit)[0]
-                    uyz[ri, ph, ti] = integrate.quad(lambda xpr: accscrew_xyintegrand_dyn(x, y, tv[ti], xpr, B, C, Ct, ABC, cA, eta_kw, etapr_kw, False), 0, np.inf, epsabs=quadepsabs, epsrel=quadepsrel, limit=quadlimit)[0]
+                    uxz[ri, ph, ti] = integrate.quad(
+                        lambda xpr: accscrew_xyintegrand_dyn(x, y, tv[ti], xpr, B, C, Ct, ABC, cA, eta_kw, etapr_kw, True),
+                        0,
+                        np.inf,
+                        epsabs=quadepsabs,
+                        epsrel=quadepsrel,
+                        limit=quadlimit,
+                    )[0]
+                    uyz[ri, ph, ti] = integrate.quad(
+                        lambda xpr: accscrew_xyintegrand_dyn(x, y, tv[ti], xpr, B, C, Ct, ABC, cA, eta_kw, etapr_kw, False),
+                        0,
+                        np.inf,
+                        epsabs=quadepsabs,
+                        epsrel=quadepsrel,
+                        limit=quadlimit,
+                    )[0]
     ##
     if eta_kw is None:
         eta = np.sign(X) * np.sqrt(2 * np.abs(X) / a)
@@ -916,19 +1071,36 @@ def computeuij_acc_screw(a, beta, burgers, C2_aligned, rho, phi, r, eta_kw=None,
     rootadd = np.sqrt(np.abs(tau**2 * ABC / Ct - R**2 / (Ct * cA**2)))
     ## supersonic part:
     p0 = (X - Y * B / (2 * C)) / (R * cA * np.sqrt(1 - B**2 / (4 * A * C)))
-    with np.errstate(invalid='ignore'):  ## don't need to know about nan from sqrt(-...) as these will always occur in the subsonic regime (and filtered with np.nan_to_num)
+    # don't need to know about nan from sqrt(-...) as these will always occur in the subsonic regime (and filtered with np.nan_to_num)
+    with np.errstate(invalid='ignore'):
         deltaterms = (
             (burgers / 2)
             * np.sign(Y * B / (2 * C) - X)
             * np.heaviside(p0 / etapr - 1, 0.5)
-            * np.nan_to_num(np.exp(-(((tau - (X - Y * B / (2 * C)) * etapr - np.abs(Y) * np.sqrt(1 / (cA**2 * Ct) - etapr**2 * ABC / Ct)) / epsilon) ** 2)) / (epsilon * np.sqrt(np.pi)))
+            * np.nan_to_num(
+                np.exp(-(((tau - (X - Y * B / (2 * C)) * etapr - np.abs(Y) * np.sqrt(1 / (cA**2 * Ct) - etapr**2 * ABC / Ct)) / epsilon) ** 2))
+                / (epsilon * np.sqrt(np.pi))
+            )
         )
     uxz_supersonic = deltaterms * np.sign(Y) * etapr
     uyz_supersonic = deltaterms * (np.sqrt(1 / (cA * Ct) - etapr**2 * ABC / Ct) - np.sign(Y) * B * etapr / (2 * C))
     ##
-    uxz_added = heaviadd * (Y / rootadd) * (2 * etapr * ((X - Y * B / (2 * C)) / Ct) * (tau**2 * ABC - (R**2) / (2 * cA**2)) - tau * (tau**2 - Y**2 / (Ct * cA**2)) * ABC / Ct) / (R**2 * (denom))
+    uxz_added = (
+        heaviadd
+        * (Y / rootadd)
+        * (2 * etapr * ((X - Y * B / (2 * C)) / Ct) * (tau**2 * ABC - (R**2) / (2 * cA**2)) - tau * (tau**2 - Y**2 / (Ct * cA**2)) * ABC / Ct)
+        / (R**2 * (denom))
+    )
     uxz_static = Y * np.sqrt(ABC / Ct) / R**2
-    uyz_added = (heaviadd / rootadd) * (tau**2 * (etapr) * ABC * (Y**2 / Ct - X**2) + (X * etapr - tau) * (R**2 / cA**2) * (X - Y * B / (2 * C)) + X * tau * ABC * (tau**2 - Y**2 / (Ct * cA**2))) / (R**2 * Ct * (denom))
+    uyz_added = (
+        (heaviadd / rootadd)
+        * (
+            tau**2 * (etapr) * ABC * (Y**2 / Ct - X**2)
+            + (X * etapr - tau) * (R**2 / cA**2) * (X - Y * B / (2 * C))
+            + X * tau * ABC * (tau**2 - Y**2 / (Ct * cA**2))
+        )
+        / (R**2 * Ct * (denom))
+    )
     uyz_static = -X * np.sqrt(ABC / Ct) / R**2
     uij[2, 0] = (burgers / (2 * np.pi)) * ((uxz[:, :, 1] - uxz[:, :, 0]) / deltat + uxz_static + uxz_added) + uxz_supersonic
     uij[2, 1] = (burgers / (2 * np.pi)) * ((uyz[:, :, 1] - uyz[:, :, 0]) / deltat + uyz_static + uyz_added) + uyz_supersonic
@@ -968,7 +1140,8 @@ def computeuij_acc_edge(a, beta, burgers, C2p, rho, phi, r, eta_kw=None, etapr_k
     y2, rv2, lambd, xs, ys, taus = sp.symbols('y2,rv2,lambd, xs, ys, taus')
     norm = C2p[3, 3]
     C2p = C2p / norm
-    ysol = sp.solve(accedge_theroot(y2, rv2, C2p[0, 0], C2p[0, 1], C2p[0, 5], C2p[1, 1], C2p[1, 5], C2p[5, 5]), y2)  ## 4 complex roots as fcts of rv2=rho/lambda**2
+    # 4 complex roots as fcts of rv2=rho/lambda**2:
+    ysol = sp.solve(accedge_theroot(y2, rv2, C2p[0, 0], C2p[0, 1], C2p[0, 5], C2p[1, 1], C2p[1, 5], C2p[5, 5]), y2)
     rv2subs = rho / lambd**2 / norm
     # ysol_all = [sp.lambdify((lambd),ysol[i].subs(rv2,rv2subs),modules=spmodules) for i in range(4)]
     # lameqn_all = [sp.lambdify((lambd,xs,ys,taus),lambd*xs + (ys*lambd*ysol[i].subs(rv2,rv2subs)) - taus,modules=spmodules,cse=True) for i in range(4)]
@@ -1007,7 +1180,8 @@ def computeuij_acc_edge(a, beta, burgers, C2p, rho, phi, r, eta_kw=None, etapr_k
             muovlam = np.zeros((4), dtype=complex)
             coeff = np.ones((4), dtype=bool)
             for i in range(4):
-                lamsol = findroot(lambda lamb: lameqn_all[i](lamb, x, y, tau), 0.001 + 0.001j, solver='muller')  ## solver recommended in docs for complex roots
+                # solver recommended in docs for complex roots
+                lamsol = findroot(lambda lamb: lameqn_all[i](lamb, x, y, tau), 0.001 + 0.001j, solver='muller')
                 lam[i] = complex(lamsol)
                 muovlam[i] = complex(ysol_all[i](lam[i]))
                 Jacobian[i] = complex(dLdT_all[i](lam[i], x, y))
@@ -1035,7 +1209,11 @@ def computeuij_acc_edge(a, beta, burgers, C2p, rho, phi, r, eta_kw=None, etapr_k
             etaminlam = 1 / (etapr - lam)
             amdenom = C2p[0, 5] - (C2p[0, 1] + C2p[5, 5]) * muovlam + C2p[1, 5] * muovlam**2
             am = -(C2p[0, 0] - 2 * C2p[0, 5] * muovlam + C2p[5, 5] * muovlam**2 - rho / lam**2 / norm) / amdenom
-            A11denom = C2p[1, 1] * (am[0] * mu[0] - am[1] * mu[1]) + C2p[1, 5] * (-lam[0] * am[0] + lam[1] * am[1] + mu[0] - mu[1]) + C2p[0, 1] * (lam[1] - lam[0])
+            A11denom = (
+                C2p[1, 1] * (am[0] * mu[0] - am[1] * mu[1])
+                + C2p[1, 5] * (-lam[0] * am[0] + lam[1] * am[1] + mu[0] - mu[1])
+                + C2p[0, 1] * (lam[1] - lam[0])
+            )
             A11 = -(-lam[1] * C2p[0, 1] + C2p[1, 1] * mu[1] * am[1] + C2p[1, 5] * (-lam[1] * am[1] + mu[1])) / A11denom
             A12 = 1 - A11
             A1m = np.array([A11, A12], dtype=complex)  ## build the array

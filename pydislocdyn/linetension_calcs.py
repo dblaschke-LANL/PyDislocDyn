@@ -2,7 +2,7 @@
 # Compute the line tension of a moving dislocation for various metals
 # Author: Daniel N. Blaschke
 # Copyright (c) 2018, Triad National Security, LLC. All rights reserved.
-# Date: Nov. 3, 2017 - Sept. 22, 2026
+# Date: Nov. 3, 2017 - Dec. 10, 2026
 """If run as a script, this file will compute the dislocation line tension and generate various plots.
 The script takes as (optional) arguments either the names of PyDislocDyn input files or keywords for
 metals that are predefined in metal_data.py, falling back to all available if no argument is passed.
@@ -29,10 +29,34 @@ if Ncores > 1:
     from joblib import Parallel, delayed
 
 parser = init_parser(usage=f"\n{sys.argv[0]} <options> <inputfile(s)>\n\n", description=f"{__doc__}\n")
-parser.add_argument('-Ntheta', '--Ntheta', type=int, default=600, help='set the resolution of the character angles (angles between disloc. line and Burgers vector) used in line tension calculations')
-parser.add_argument('-Ntheta2', '--Ntheta2', type=int, default=21, help='set the resolution of the character angles considered for calculating limiting velocities (set to None or 0 to bypass entirely)')
-parser.add_argument('-Nbeta', '--Nbeta', type=int, default=500, help='set the resolution of the dislocation velocities to consider; set to 0 to bypass line tension calculations')
-parser.add_argument('-Nphi', '--Nphi', type=int, default=1000, help='set the resolution of the polar angles (integration angles used in the integral method for computing dislocations)')
+parser.add_argument(
+    '-Ntheta',
+    '--Ntheta',
+    type=int,
+    default=600,
+    help='set the resolution of the character angles (angles between disloc. line and Burgers vector) used in line tension calculations',
+)
+parser.add_argument(
+    '-Ntheta2',
+    '--Ntheta2',
+    type=int,
+    default=21,
+    help='set the resolution of the character angles considered for calculating limiting velocities (set to None or 0 to bypass entirely)',
+)
+parser.add_argument(
+    '-Nbeta',
+    '--Nbeta',
+    type=int,
+    default=500,
+    help='set the resolution of the dislocation velocities to consider; set to 0 to bypass line tension calculations',
+)
+parser.add_argument(
+    '-Nphi',
+    '--Nphi',
+    type=int,
+    default=1000,
+    help='set the resolution of the polar angles (integration angles used in the integral method for computing dislocations)',
+)
 parser.add_argument(
     '-scale_by_mu',
     '--scale_by_mu',
@@ -140,7 +164,8 @@ if __name__ == '__main__':
         ## list of metals symmetric in +/-theta (for the predefined slip systems):
         metal_symm = sorted({'ISO'}.union(data.fcc_metals).union(hcp_metals).union(data.tetr_metals).intersection(metal))
     else:
-        metal_symm = set()  ## fall back to computing for character angles of both signs if we don't know for sure that the present slip system is symmetric
+        # fall back to computing for character angles of both signs if we don't know for sure that the present slip system is symmetric
+        metal_symm = set()
 
     for X in metal:
         Y[X].init_C2()
@@ -192,7 +217,9 @@ if __name__ == '__main__':
         if os.access(fname := f"LT_{X}.dat.xz", os.R_OK):
             shutil.move(fname, fname[:-3] + ".bak.xz")
         with lzma.open(f"LT_{X}.dat.xz", "wt") as LTfile:
-            LTfile.write(f"### dimensionless line tension prefactor LT(beta,theta) for {X}, one row per beta, one column per theta; theta=0 is pure screw, theta=pi/2 is pure edge.\n")
+            LTfile.write(
+                f"### dimensionless line tension prefactor LT(beta,theta) for {X}, one row per beta, one column per theta; theta=0 is pure screw, theta=pi/2 is pure edge.\n"
+            )
             LTfile.write('beta/theta[pi]\t' + '\t'.join(f"{thi:.4f}" for thi in theta[1:-1] / np.pi) + '\n')
             for j in range(len(beta)):
                 LTfile.write(f"{beta_scaled[X][j]:.4f}\t" + '\t'.join(f"{thi:.6f}" for thi in LT[j]) + '\n')
@@ -237,7 +264,11 @@ if __name__ == '__main__':
             _fig, ax = plt.subplots(1, 1, sharey=False, figsize=(4.5, 4.5))
             LT_trunc = LT[X].iloc[: len(beta_trunc)].to_numpy()
             y_msh, x_msh = np.meshgrid(LT[X].columns, beta_trunc)
-            plt.yticks([-np.pi / 2, -3 * np.pi / 8, -np.pi / 4, -np.pi / 8, 0, np.pi / 8, np.pi / 4, 3 * np.pi / 8, np.pi / 2], (r"$-\pi/2$", r"$-3\pi/8$", r"$-\pi/4$", r"$-\pi/8$", r"$0$", r"$\pi/8$", r"$\pi/4$", r"$3\pi/8$", r"$\pi/2$"), **fntsettings)
+            plt.yticks(
+                [-np.pi / 2, -3 * np.pi / 8, -np.pi / 4, -np.pi / 8, 0, np.pi / 8, np.pi / 4, 3 * np.pi / 8, np.pi / 2],
+                (r"$-\pi/2$", r"$-3\pi/8$", r"$-\pi/4$", r"$-\pi/8$", r"$0$", r"$\pi/8$", r"$\pi/4$", r"$3\pi/8$", r"$\pi/2$"),
+                **fntsettings,
+            )
         plt.xticks(**fntsettings)
         plt.yticks(**fntsettings)
         ax.xaxis.set_minor_locator(AutoMinorLocator())
@@ -251,7 +282,15 @@ if __name__ == '__main__':
         plt.ylabel(r'$\vartheta$', rotation=0, **fntsettings)
         colmsh = plt.pcolormesh(x_msh, y_msh, LT_trunc, vmin=-0.5, vmax=2, cmap=plt.cm.rainbow, shading='gouraud')
         plt.colorbar()
-        plt.contour(x_msh, y_msh, LT_trunc, colors=('black', 'red', 'black', 'black', 'black', 'black'), levels=[-0.5, 0, 0.5, 1, 1.5, 2], linewidths=[0.7, 1.0, 0.7, 0.7, 0.7, 0.7], linestyles=['solid', 'solid', 'dashed', 'dashdot', 'dotted', 'solid'])
+        plt.contour(
+            x_msh,
+            y_msh,
+            LT_trunc,
+            colors=('black', 'red', 'black', 'black', 'black', 'black'),
+            levels=[-0.5, 0, 0.5, 1, 1.5, 2],
+            linewidths=[0.7, 1.0, 0.7, 0.7, 0.7, 0.7],
+            linestyles=['solid', 'solid', 'dashed', 'dashdot', 'dotted', 'solid'],
+        )
         colmsh.set_rasterized(True)
         plt.axhline(0, color='grey', linewidth=0.5, linestyle='dotted')
         plt.savefig(f"LT_{X}.pdf", format='pdf', bbox_inches='tight', dpi=450)
@@ -288,12 +327,26 @@ if __name__ == '__main__':
         plt.yticks(**fntsettings)
         vcrit0 = Y[X].vcrit_all[1:].T
         if len(vcrit0) == Ntheta:
-            plt.xticks([0, np.pi / 8, np.pi / 4, 3 * np.pi / 8, np.pi / 2], (r"$0$", r"$\frac{\pi}{8}$", r"$\frac{\pi}{4}$", r"$\frac{3\pi}{8}$", r"$\frac{\pi}{2}$"), **fntsettings)
+            plt.xticks(
+                [0, np.pi / 8, np.pi / 4, 3 * np.pi / 8, np.pi / 2],
+                (r"$0$", r"$\frac{\pi}{8}$", r"$\frac{\pi}{4}$", r"$\frac{3\pi}{8}$", r"$\frac{\pi}{2}$"),
+                **fntsettings,
+            )
             thetapoints = np.linspace(0, np.pi / 2, Ntheta)
         else:
             plt.xticks(
                 [-np.pi / 2, -3 * np.pi / 8, -np.pi / 4, -np.pi / 8, 0, np.pi / 8, np.pi / 4, 3 * np.pi / 8, np.pi / 2],
-                (r"$\frac{-\pi}{2}$", r"$\frac{-3\pi}{8}$", r"$\frac{-\pi}{4}$", r"$\frac{-\pi}{8}$", r"$0$", r"$\frac{\pi}{8}$", r"$\frac{\pi}{4}$", r"$\frac{3\pi}{8}$", r"$\frac{\pi}{2}$"),
+                (
+                    r"$\frac{-\pi}{2}$",
+                    r"$\frac{-3\pi}{8}$",
+                    r"$\frac{-\pi}{4}$",
+                    r"$\frac{-\pi}{8}$",
+                    r"$0$",
+                    r"$\frac{\pi}{8}$",
+                    r"$\frac{\pi}{4}$",
+                    r"$\frac{3\pi}{8}$",
+                    r"$\frac{\pi}{2}$",
+                ),
                 **fntsettings,
             )
             thetapoints = np.linspace(-np.pi / 2, np.pi / 2, 2 * Ntheta - 1)

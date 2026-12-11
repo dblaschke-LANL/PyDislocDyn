@@ -2,7 +2,7 @@
 # Compute the drag coefficient of a moving dislocation from phonon wind in a semi-isotropic approximation
 # Author: Daniel N. Blaschke
 # Copyright (c) 2018, Triad National Security, LLC. All rights reserved.
-# Date: Nov. 5, 2017 - Dec. 2, 2026
+# Date: Nov. 5, 2017 - Dec. 10, 2026
 """This script will calculate the drag coefficient from phonon wind for anisotropic crystals and generate nice plots;
 it is not meant to be used as a module.
 The script takes as (optional) arguments either the names of PyDislocDyn input files or keywords for
@@ -23,7 +23,20 @@ if dir_path not in sys.path:
     sys.path.append(dir_path)
 ##
 from pydislocdyn import metal_data as data
-from pydislocdyn.utilities import printthreadinfo, _separate_options, str2bool, Ncores, Ncpus, read_2dresults, plt, fntsettings, AutoMinorLocator, gridspec, make_axes_locatable, pd  ## matplotlib stuff
+from pydislocdyn.utilities import (
+    printthreadinfo,
+    _separate_options,
+    str2bool,
+    Ncores,
+    Ncpus,
+    read_2dresults,
+    plt,
+    fntsettings,
+    AutoMinorLocator,
+    gridspec,
+    make_axes_locatable,
+    pd,
+)
 from pydislocdyn.dislocations import readinputfile
 from pydislocdyn.phononwind import phonondrag, fit_mix, mkfit_Bv, B_of_sigma, init_drag_parser
 
@@ -32,7 +45,13 @@ if Ncpus > 1:
 metal = sorted(data.all_metals.intersection(data.c123.keys()))  ## generate a list of metals for which we have sufficient data (i.e. at least TOEC)
 
 parser = init_drag_parser(usage=f"\n{sys.argv[0]} <options> <inputfile(s)>\n\n", description=f"{__doc__}\n")
-parser.add_argument('-Ntheta', '--Ntheta', type=int, default=21, help='set the resolution of the character angles (angles between disloc. line and Burgers vector) used in line tension calculations')
+parser.add_argument(
+    '-Ntheta',
+    '--Ntheta',
+    type=int,
+    default=21,
+    help='set the resolution of the character angles (angles between disloc. line and Burgers vector) used in line tension calculations',
+)
 parser.add_argument(
     '-bccslip',
     '--bccslip',
@@ -49,7 +68,12 @@ parser.add_argument(
     help='''Choose among predefined bcc-slip systems when using metal_data.py (see that file for details);
 allowed values: 'basal', 'prismatic', 'pyramidal', 'all'  (for all three)''',
 )
-parser.add_argument('-use_iso', '--use_iso', action='store_true', help="""set to calculate using isotropic elastic constants from metal_data (no effect if input files are used)""")
+parser.add_argument(
+    '-use_iso',
+    '--use_iso',
+    action='store_true',
+    help="""set to calculate using isotropic elastic constants from metal_data (no effect if input files are used)""",
+)
 parser.add_argument(
     '-skiptransonic',
     '--skiptransonic',
@@ -66,8 +90,20 @@ parser.add_argument(
     help='''only used in Fourier trafo of disloc. field, 
               don't need such high resolution if cutoffs are chosen carefully since the q-dependence drops out in that case''',
 )
-parser.add_argument('-NphiX', '--NphiX', type=int, default=3000, help='set the resolution of the polar angles (integration angles used in the integral method for computing dislocations)')
-parser.add_argument('-rmin', '--rmin', type=int, default=0, help='cutoff for r to be used in numerical Fourier trafo (in units of pi/qBZ); rmin smaller converges nicely')
+parser.add_argument(
+    '-NphiX',
+    '--NphiX',
+    type=int,
+    default=3000,
+    help='set the resolution of the polar angles (integration angles used in the integral method for computing dislocations)',
+)
+parser.add_argument(
+    '-rmin',
+    '--rmin',
+    type=int,
+    default=0,
+    help='cutoff for r to be used in numerical Fourier trafo (in units of pi/qBZ); rmin smaller converges nicely',
+)
 parser.add_argument(
     '-rmax',
     '--rmax',
@@ -233,13 +269,17 @@ if __name__ == '__main__':
                 ###
                 Z.init_C2()
                 Z.init_C3()
-                Bmix[:, :, Ti + 1] = phonondrag(Z, betaT, Ncores=opts.Ncores, skiptransonic=opts.skiptransonic, pandas_out=False, **opts.phononwind_opts)
+                Bmix[:, :, Ti + 1] = phonondrag(
+                    Z, betaT, Ncores=opts.Ncores, skiptransonic=opts.skiptransonic, pandas_out=False, **opts.phononwind_opts
+                )
 
             # and write the results to disk
             if os.access(fname := f"drag_anis_{X}.dat.xz", os.R_OK):
                 shutil.move(fname, fname[:-3] + ".bak.xz")
             with lzma.open(f"drag_anis_{X}.dat.xz", "wt") as Bfile:
-                Bfile.write(f"### B(beta,theta) for {X} in units of mPas, one row per beta, one column per theta; theta=0 is pure screw, theta=pi/2 is pure edge.\n")
+                Bfile.write(
+                    f"### B(beta,theta) for {X} in units of mPas, one row per beta, one column per theta; theta=0 is pure screw, theta=pi/2 is pure edge.\n"
+                )
                 Bfile.write('beta/theta[pi]\t' + '\t'.join(map("{:.4f}".format, Y[X].theta / np.pi)) + '\n')
                 for bi, bt in enumerate(beta):
                     Bfile.write(f"{bt:.4f}\t" + '\t'.join(map("{:.6f}".format, Bmix[bi, :, 0])) + '\n')
@@ -249,7 +289,10 @@ if __name__ == '__main__':
             if os.access(fname := f"drag_anis_T_{X}.dat.xz", os.R_OK):
                 shutil.move(fname, fname[:-3] + ".bak.xz")
             with lzma.open(fname := f"drag_anis_T_{X}.dat.xz", "wt") as Bfile:
-                Bfile.write(rf"### B(T,beta,theta[pi]) for {X} in units of mPas. Read this as pandas multiindex dataframe using .read_csv({fname},skiprows=1,index_col=[0,1],sep='\t')." + "\n")
+                Bfile.write(
+                    rf"### B(T,beta,theta[pi]) for {X} in units of mPas. Read this as pandas multiindex dataframe using .read_csv({fname},skiprows=1,index_col=[0,1],sep='\t')."
+                    + "\n"
+                )
                 Bfile.write('temperature[K]\tbeta\t' + '\t'.join(map("{:.4f}".format, Y[X].theta / np.pi)) + '\n')
                 for bi, bt in enumerate(beta):
                     for Ti, hTi in enumerate(highT[X]):
@@ -291,7 +334,21 @@ if __name__ == '__main__':
             ymax = ymax - 0.006
             ymin = ymin + 0.006
         xvals = Y[X].Broom.columns
-        xtickvals = [-np.pi / 2, -3 * np.pi / 8, -np.pi / 4, -np.pi / 8, 0, np.pi / 8, np.pi / 4, 3 * np.pi / 8, np.pi / 2, 5 * np.pi / 8, 3 * np.pi / 4, 7 * np.pi / 8, np.pi]
+        xtickvals = [
+            -np.pi / 2,
+            -3 * np.pi / 8,
+            -np.pi / 4,
+            -np.pi / 8,
+            0,
+            np.pi / 8,
+            np.pi / 4,
+            3 * np.pi / 8,
+            np.pi / 2,
+            5 * np.pi / 8,
+            3 * np.pi / 4,
+            7 * np.pi / 8,
+            np.pi,
+        ]
         if sinex:
             xlabel = r'$\sin^2\vartheta$'
             xvals = np.sin(xvals) ** 2
@@ -347,7 +404,21 @@ if __name__ == '__main__':
         plt.xticks(**fntsettings)
         plt.yticks(np.arange(10) / 10, **fntsettings)
         cbarlevels = list(np.linspace(Bmin, Bmax, 9))
-        xtickvals = [-np.pi / 2, -3 * np.pi / 8, -np.pi / 4, -np.pi / 8, 0, np.pi / 8, np.pi / 4, 3 * np.pi / 8, np.pi / 2, 5 * np.pi / 8, 3 * np.pi / 4, 7 * np.pi / 8, np.pi]
+        xtickvals = [
+            -np.pi / 2,
+            -3 * np.pi / 8,
+            -np.pi / 4,
+            -np.pi / 8,
+            0,
+            np.pi / 8,
+            np.pi / 4,
+            3 * np.pi / 8,
+            np.pi / 2,
+            5 * np.pi / 8,
+            3 * np.pi / 4,
+            7 * np.pi / 8,
+            np.pi,
+        ]
         if sinex:
             xlabel = r'$\sin^2\vartheta$'
             x_msh = np.sin(x_msh) ** 2
@@ -467,13 +538,19 @@ if __name__ == '__main__':
     with open("drag_semi_iso_fit.txt", "w", encoding="utf8") as fitfile:
         fitfile.write("Fitting functions for B[$\\mu$Pas] at room temperature:\nEdge dislocations:\n")
         for X in metal:
-            fitfile.write("f" + X + "(x) = {:.2f} - {:.2f}*x + {:.2f}*(1/(1-x**2)**(1/2) - 1) + {:.2f}*(1/(1-x**2)**(3/2) - 1)\n".format(*1e3 * popt_edge[X]))
+            fitfile.write(
+                "f" + X + "(x) = {:.2f} - {:.2f}*x + {:.2f}*(1/(1-x**2)**(1/2) - 1) + {:.2f}*(1/(1-x**2)**(3/2) - 1)\n".format(*1e3 * popt_edge[X])
+            )
         fitfile.write("\nScrew dislocations:\n")
         for X in metal:
-            fitfile.write("f" + X + "(x) = {:.2f} - {:.2f}*x + {:.2f}*(1/(1-x**2)**(1/2) - 1) + {:.2f}*(1/(1-x**2)**(3/2) - 1)\n".format(*1e3 * popt_screw[X]))
+            fitfile.write(
+                "f" + X + "(x) = {:.2f} - {:.2f}*x + {:.2f}*(1/(1-x**2)**(1/2) - 1) + {:.2f}*(1/(1-x**2)**(3/2) - 1)\n".format(*1e3 * popt_screw[X])
+            )
         fitfile.write("\nAveraged over all characters:\n")
         for X in metal:
-            fitfile.write("f" + X + "(x) = {:.2f} - {:.2f}*x + {:.2f}*(1/(1-x**2)**(1/2) - 1) + {:.2f}*(1/(1-x**2)**(3/2) - 1)\n".format(*1e3 * popt_aver[X]))
+            fitfile.write(
+                "f" + X + "(x) = {:.2f} - {:.2f}*x + {:.2f}*(1/(1-x**2)**(1/2) - 1) + {:.2f}*(1/(1-x**2)**(3/2) - 1)\n".format(*1e3 * popt_aver[X])
+            )
         fitfile.write("\n\nwhere $x=v/v_c$ with:\n\n")
         fitfile.write(" & " + " & ".join(metal) + r" \\\hline\hline")
         fitfile.write("\n $c_{\\mathrm{t}}$")
@@ -501,7 +578,15 @@ if __name__ == '__main__':
             legendops = {'loc': 'upper left', 'ncol': 3, 'columnspacing': 0.8, 'handlelength': 1.2, 'frameon': True, 'shadow': False}
         else:
             _fig, ax = plt.subplots(1, 1, figsize=(7, 7))
-            legendops = {'loc': 'upper left', 'bbox_to_anchor': (1.01, 1), 'ncol': 2, 'columnspacing': 0.8, 'handlelength': 1.2, 'frameon': True, 'shadow': False}
+            legendops = {
+                'loc': 'upper left',
+                'bbox_to_anchor': (1.01, 1),
+                'ncol': 2,
+                'columnspacing': 0.8,
+                'handlelength': 1.2,
+                'frameon': True,
+                'shadow': False,
+            }
         plt.xticks(**fntsettings)
         plt.yticks(**fntsettings)
         ax.set_xticks(np.arange(11) / 10)
@@ -582,7 +667,11 @@ if __name__ == '__main__':
         for X in metal:
             Xc = X + character
             sig0 = vc[Xc] * B0[Xc] / Y[X].burgers
-            ax.plot(sigma[Xc] / sig0, B_of_sig[Xc] / B0[Xc], label=rf"{X}, $B_0\!=\!{1e6 * B0[Xc]:.1f}\mu$Pas, " + r"$v_\mathrm{c}\!=\!" + f"{vc[Xc] / 1e3:.2f}$km/s")
+            ax.plot(
+                sigma[Xc] / sig0,
+                B_of_sig[Xc] / B0[Xc],
+                label=rf"{X}, $B_0\!=\!{1e6 * B0[Xc]:.1f}\mu$Pas, " + r"$v_\mathrm{c}\!=\!" + f"{vc[Xc] / 1e3:.2f}$km/s",
+            )
             Bsig = pd.Series(1e3 * B_of_sig[Xc], index=1e-6 * sigma[Xc], name=f"{Xc}, B [mPa s]")
             Bsig.index.name = "resolved shear stress [MPa]"
             Bsig.to_csv(pathlib.Path("BofSig_anis", f"B_of_sigma_{Xc}.csv.xz"), compression='xz', header=True)

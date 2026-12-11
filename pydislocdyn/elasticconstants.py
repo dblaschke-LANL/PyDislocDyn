@@ -1,7 +1,7 @@
 # setup elastic constants and compliances, including Voigt notation
 # Author: Daniel N. Blaschke
 # Copyright (c) 2018, Triad National Security, LLC. All rights reserved.
-# Date: Nov. 7, 2017 - Aug. 25, 2026
+# Date: Nov. 7, 2017 - Dec. 10, 2026
 """This module contains functions to generate elastic constant and compliance tensors,
 as well as a class to help with calculating elastic constants.
 In particular, it contains the following functions:
@@ -123,7 +123,8 @@ def elasticC2(c12=None, c44=None, c11=None, c13=None, c33=None, c66=None, c22=No
                 c22 = c11
                 c23 = c13
                 c55 = c44
-            Cdict = {'C11': c11, 'C12': c12, 'C13': c13, 'C14': 0, 'C15': 0, 'C16': 0, 'C22': c22, 'C23': c23, 'C24': 0, 'C25': 0, 'C26': 0, 'C33': c33, 'C34': 0, 'C35': 0, 'C36': 0, 'C44': c44, 'C45': 0, 'C46': 0, 'C55': c55, 'C56': 0, 'C66': c66}
+            Cdict = {'C11': c11, 'C12': c12, 'C13': c13, 'C14': 0, 'C15': 0, 'C16': 0, 'C22': c22, 'C23': c23, 'C24': 0, 'C25': 0, 'C26': 0,
+                     'C33': c33, 'C34': 0, 'C35': 0, 'C36': 0, 'C44': c44, 'C45': 0, 'C46': 0, 'C55': c55, 'C56': 0, 'C66': c66}  # fmt: skip
         case 21:
             Cdict = {'C11':cij[0], 'C12':cij[1], 'C13':cij[2], 'C14':cij[3], 'C15':cij[4], 'C16':cij[5], 'C22':cij[6], 'C23':cij[7], 'C24':cij[8], 'C25':cij[9], 'C26':cij[10],
                  'C33':cij[11], 'C34':cij[12], 'C35':cij[13], 'C36':cij[14], 'C44':cij[15], 'C45':cij[16], 'C46':cij[17], 'C55':cij[18], 'C56':cij[19], 'C66':cij[20]}  # fmt: skip
@@ -140,7 +141,9 @@ def elasticC2(c12=None, c44=None, c11=None, c13=None, c33=None, c66=None, c22=No
             Cdict = {'C11':cij[0], 'C12':cij[1], 'C13':cij[2], 'C14':cij[3], 'C15':0, 'C16':0, 'C22':cij[0], 'C23':cij[2], 'C24':-cij[3], 'C25':0, 'C26':0,
                  'C33':cij[4], 'C34':0, 'C35':0, 'C36':0, 'C44':cij[5], 'C45':0, 'C46':0, 'C55':cij[5], 'C56':cij[3], 'C66':(cij[0]-cij[1])/2}  # fmt: skip
         case _:
-            raise ValueError(f"len(cij)={len(cij)}, expected 21 (triclinic), 13 (monoclinic), 9 (orthorhombic), 7 (tetragonal II), or 6 (trigonal/rhombohedral I) values")
+            raise ValueError(
+                f"len(cij)={len(cij)}, expected 21 (triclinic), 13 (monoclinic), 9 (orthorhombic), 7 (tetragonal II), or 6 (trigonal/rhombohedral I) values"
+            )
     if isinstance(sum(Cdict.values()), sp.Expr):
         C2 = np.empty((6, 6), dtype=object)
     else:
@@ -154,7 +157,26 @@ def elasticC2(c12=None, c44=None, c11=None, c13=None, c33=None, c66=None, c22=No
     return C2
 
 
-def elasticC3(c111=None, c112=None, c113=None, c123=None, c133=None, c144=None, c155=None, c166=None, c222=None, c333=None, c344=None, c366=None, c456=None, l=None, m=None, n=None, cijk=None, voigt=True):
+def elasticC3(
+    c111=None,
+    c112=None,
+    c113=None,
+    c123=None,
+    c133=None,
+    c144=None,
+    c155=None,
+    c166=None,
+    c222=None,
+    c333=None,
+    c344=None,
+    c366=None,
+    c456=None,
+    l=None,
+    m=None,
+    n=None,
+    cijk=None,
+    voigt=True,
+):
     '''Generates the tensor of third order elastic constants for solids using c111, c112, c113, c123, c133, c144, c155, c166, c222, c333, c344, c366, and c456 as input data.
     If c333 is omitted (or 'None'), cubic I symmetry is assumed.
     If in addition either c111, c112, or c166 are omitted (or 'None'), an isotropic tensor is generated using c123, c144, and c456 as the input.
@@ -235,7 +257,9 @@ def elasticC3(c111=None, c112=None, c113=None, c123=None, c133=None, c144=None, 
                  'C235':0, 'C236':0, 'C244':cijk[9], 'C245':0, 'C246':0, 'C255':cijk[8], 'C256':(cijk[3]-cijk[5])/2, 'C266':(2*cijk[0]-cijk[1]-cijk[10])/4, 'C333':cijk[11], 'C334':0, 'C335':0, 'C336':0, 'C344':cijk[12], 'C345':0,
                  'C346':0, 'C355':cijk[12], 'C356':cijk[7], 'C366':(cijk[2]-cijk[4])/2, 'C444':cijk[13], 'C445':0, 'C446':0, 'C455':(-cijk[13]), 'C456':(cijk[9]-cijk[8])/2, 'C466':cijk[5], 'C555':0, 'C556':0, 'C566':0, 'C666':0}  # fmt: skip
         case _:
-            raise ValueError(f"len(cijk)={len(cijk)}, expected 56 (triclinic), 32 (monoclinic), 20 (orthorhombic), 16 (tetragonal II), or 14 (trigonal/rhombohedral I) values")
+            raise ValueError(
+                f"len(cijk)={len(cijk)}, expected 56 (triclinic), 32 (monoclinic), 20 (orthorhombic), 16 (tetragonal II), or 14 (trigonal/rhombohedral I) values"
+            )
     if isinstance(sum(Cdict.values()), sp.Expr):
         C3 = np.empty((6, 6, 6), dtype=object)
     else:
@@ -285,7 +309,9 @@ def UnVoigt(CVoigt):
         case 3:
             elasticC = np.reshape(elasticC[UnVoigtIndices][:, UnVoigtIndices][:, :, UnVoigtIndices], (3, 3, 3, 3, 3, 3))
         case 4:
-            elasticC = np.reshape(elasticC[UnVoigtIndices][:, UnVoigtIndices][:, :, UnVoigtIndices][:, :, :, UnVoigtIndices], (3, 3, 3, 3, 3, 3, 3, 3))
+            elasticC = np.reshape(
+                elasticC[UnVoigtIndices][:, UnVoigtIndices][:, :, UnVoigtIndices][:, :, :, UnVoigtIndices], (3, 3, 3, 3, 3, 3, 3, 3)
+            )
         case _:
             print(f'not implemented for array of dimension {elasticC.ndim}, returning input')
     return elasticC
@@ -383,7 +409,9 @@ class strain_poly:
         self.y = y
         self.sym = sym
         C11, C12, C44, C13, C33, C66 = sp.symbols('C11 C12 C44 C13 C33 C66', real=True)
-        C111, C112, C123, C144, C166, C456, C113, C133, C155, C222, C333, C344, C366 = sp.symbols('C111 C112 C123 C144 C166 C456 C113 C133 C155 C222 C333 C344 C366', real=True)
+        C111, C112, C123, C144, C166, C456, C113, C133, C155, C222, C333, C344, C366 = sp.symbols(
+            'C111 C112 C123 C144 C166 C456 C113 C133 C155 C222 C333 C344 C366', real=True
+        )
         match sym:
             case 'iso':
                 self.C2 = elasticC2(c12=C12, c44=C44, voigt=True)
@@ -393,10 +421,12 @@ class strain_poly:
                 self.C3 = elasticC3(c111=C111, c112=C112, c123=C123, c144=C144, c166=C166, c456=C456, voigt=True)
             case 'hcp':
                 self.C2 = elasticC2(c11=C11, c12=C12, c44=C44, c13=C13, c33=C33, voigt=True)
-                self.C3 = elasticC3(c111=C111, c112=C112, c123=C123, c144=C144, c113=C113, c133=C133, c155=C155, c222=C222, c333=C333, c344=C344, voigt=True)
+                self.C3 = elasticC3(
+                    c111=C111, c112=C112, c123=C123, c144=C144, c113=C113, c133=C133, c155=C155, c222=C222, c333=C333, c344=C344, voigt=True
+                )
             case 'tetr':
                 self.C2 = elasticC2(c11=C11, c12=C12, c44=C44, c13=C13, c33=C33, c66=C66, voigt=True)
-                self.C3 = elasticC3(c111=C111, c112=C112, c123=C123, c144=C144, c166=C166, c456=C456, c113=C113, c133=C133, c155=C155, c333=C333, c344=C344, c366=C366, voigt=True)
+                self.C3 = elasticC3(c111=C111, c112=C112, c123=C123, c144=C144, c166=C166, c456=C456, c113=C113, c133=C133, c155=C155, c333=C333, c344=C344, c366=C366, voigt=True)  # fmt: skip
             case 'trig':
                 self.cij = sp.symbols('C11,C12,C13,C14,C33,C44', real=True)
                 self.cijk = sp.symbols('C111,C112,C113,C114,C123,C124,C133,C134,C144,C155,C222,C333,C344,C444', real=True)
@@ -405,7 +435,9 @@ class strain_poly:
                 self.cijk = sp.symbols('C111,C112,C113,C116,C123,C133,C136,C144,C145,C155,C166,C333,C344,C366,C446,C456', real=True)
             case 'orth':
                 self.cij = sp.symbols('C11,C12,C13,C22,C23,C33,C44,C55,C66', real=True)
-                self.cijk = sp.symbols('C111,C112,C113,C122,C123,C133,C144,C155,C166,C222,C223,C233,C244,C255,C266,C333,C344,C355,C366,C456', real=True)
+                self.cijk = sp.symbols(
+                    'C111,C112,C113,C122,C123,C133,C144,C155,C166,C222,C223,C233,C244,C255,C266,C333,C344,C355,C366,C456', real=True
+                )
             case 'mono':
                 self.cij = sp.symbols('C11,C12,C13,C15,C22,C23,C25,C33,C35,C44,C46,C55,C66', real=True)
                 self.cijk = sp.symbols(

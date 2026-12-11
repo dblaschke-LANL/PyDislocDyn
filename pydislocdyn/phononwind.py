@@ -1,6 +1,6 @@
 # Author: Daniel N. Blaschke
 # Copyright (c) 2018, Triad National Security, LLC. All rights reserved.
-# Date: Nov. 5, 2017 - Sept. 30, 2026
+# Date: Nov. 5, 2017 - Dec. 10, 2026
 """This module implements the calculation of a dislocation drag coefficient from phonon wind.
 Its front-end functions are :
     elasticA3 ...... computes the coefficient A3 from the SOECs and TOECs
@@ -39,7 +39,29 @@ if Ncores > 1:
 
 ### rho x ct^2  = c44, and B is divided by rho^2*ct^4 = c44^2;
 ### it is therefore convenient to divide A3 by c44 as it enters quadratically, and this is a requirement below, i.e. A3 must be rescaled by c44 to be dimensionless!
-def dragcoeff_iso(dij, A3, qBZ, ct, cl, beta, burgers, T, modes='all', Nt=321, Nq1=400, Nphi1=50, Debye_series=False, target_accuracy=5e-3, maxrec=6, accurate_to_digit=1e-5, Nchunks=1, skip_theta=None, skip_theta_val=np.inf, r0cut=-1, name='drag'):
+def dragcoeff_iso(
+    dij,
+    A3,
+    qBZ,
+    ct,
+    cl,
+    beta,
+    burgers,
+    T,
+    modes='all',
+    Nt=321,
+    Nq1=400,
+    Nphi1=50,
+    Debye_series=False,
+    target_accuracy=5e-3,
+    maxrec=6,
+    accurate_to_digit=1e-5,
+    Nchunks=1,
+    skip_theta=None,
+    skip_theta_val=np.inf,
+    r0cut=-1,
+    name='drag',
+):
     '''Computes the drag coefficient from phonon wind for an isotropic crystal. Required inputs are the dislocation displacement gradient (times magnitude q and rescaled by the Burgers vector) dij in Fourier space
     (being a 3x3xNthetaxNphi array where theta is the angle parametrizing the dislocation type and phi is the polar angle in Fourier space), the array of shifted 3rd order elastic constants A3 in units of the shear modulus mu,
     the radius of the Brillouin zone qBZ, the transverse and longitudinal sound speeds ct and cl, the velocity beta in units of ct (i.e. beta=v/ct), the magnitude of the Burgers vectors burgers, as well as the temperature T.
@@ -62,7 +84,9 @@ def dragcoeff_iso(dij, A3, qBZ, ct, cl, beta, burgers, T, modes='all', Nt=321, N
         Debye_series = False  # ensure consistent behavior between python and fortran implementations below
         print("Warning: r0cut is set, therefore ignoring 'Debye_series=True'.")
     elif Debye_series and T < debye_convergence:
-        print(f"Warning: using the high temperature expansion of the Debye functions at temperature {T=}K; result will be inaccurate. Recommend running with 'Debye_series=False' for {name} and T<{round(debye_convergence + 1)}K.")
+        print(
+            f"Warning: using the high temperature expansion of the Debye functions at temperature {T=}K; result will be inaccurate. Recommend running with 'Debye_series=False' for {name} and T<{round(debye_convergence + 1)}K."
+        )
     iso = False
     if A3[0, 0, 0, 0, 0, 0].shape == ():
         A3 = np.repeat(A3[None, :], 1, axis=0)
@@ -180,18 +204,46 @@ def dragcoeff_iso(dij, A3, qBZ, ct, cl, beta, burgers, T, modes='all', Nt=321, N
         Ntauto_old = int(Nt / 2) + 1
         Nphi = len(dijtmp)
         if mode in ('TT', 'LL'):
-            args = {'dij': dijtmp, 'a3': A3tmp, 'qbz': qBZ, 'ct': ct, 'cl': 0, 'beta': beta, 'burgers': burgers, 'temp': T, 'r0cut': r0cut, 'debye': Debye_series}
+            args = {
+                'dij': dijtmp,
+                'a3': A3tmp,
+                'qbz': qBZ,
+                'ct': ct,
+                'cl': 0,
+                'beta': beta,
+                'burgers': burgers,
+                'temp': T,
+                'r0cut': r0cut,
+                'debye': Debye_series,
+            }
             if beta_long is not False:
                 args['cl'] = cl
             out_old = phononwind_xx(**args, lentheta=Ntheta, lent=Ntauto_old, lenph=Nphi, lenq1=Nq1, lenph1=Nphi1, updatet=False, chunks=chunks)
             Ntauto = Ntauto_old - 1  ## number of points to add (i.e. total is 2*Ntauto_old-1); refine previous result
-            out = out_old / 2 + phononwind_xx(**args, lentheta=Ntheta, lent=Ntauto, lenph=Nphi, lenq1=Nq1, lenph1=Nphi1, updatet=True, chunks=chunks) / 2
+            out = (
+                out_old / 2
+                + phononwind_xx(**args, lentheta=Ntheta, lent=Ntauto, lenph=Nphi, lenq1=Nq1, lenph1=Nphi1, updatet=True, chunks=chunks) / 2
+            )
         else:
             c1, c2 = cs
-            args = {'dij': dijtmp, 'a3': A3tmp, 'qbz': qBZ, 'cx': c1, 'cy': c2, 'beta': beta, 'burgers': burgers, 'temp': T, 'r0cut': r0cut, 'debye': Debye_series}
+            args = {
+                'dij': dijtmp,
+                'a3': A3tmp,
+                'qbz': qBZ,
+                'cx': c1,
+                'cy': c2,
+                'beta': beta,
+                'burgers': burgers,
+                'temp': T,
+                'r0cut': r0cut,
+                'debye': Debye_series,
+            }
             out_old = phononwind_xy(**args, lentheta=Ntheta, lent=Ntauto_old, lenph=Nphi, lenq1=Nq1, lenph1=Nphi1, updatet=False, chunks=chunks)
             Ntauto = Ntauto_old - 1  ## number of points to add (i.e. total is 2*Ntauto_old-1); refine previous result
-            out = out_old / 2 + phononwind_xy(**args, lentheta=Ntheta, lent=Ntauto, lenph=Nphi, lenq1=Nq1, lenph1=Nphi1, updatet=True, chunks=chunks) / 2
+            out = (
+                out_old / 2
+                + phononwind_xy(**args, lentheta=Ntheta, lent=Ntauto, lenph=Nphi, lenq1=Nq1, lenph1=Nphi1, updatet=True, chunks=chunks) / 2
+            )
         ## determine if target accuracy was achieved
         err_mask = out != 0
         out_error_all = np.abs(np.abs(out) - np.abs(out_old))[err_mask]
@@ -209,9 +261,15 @@ def dragcoeff_iso(dij, A3, qBZ, ct, cl, beta, burgers, T, modes='all', Nt=321, N
             Ntauto = 2 * Ntauto  ## number of points to add
             if iso:
                 if mode in ('TT', 'LL'):
-                    out = out_old / 2 + phononwind_xx(**args, lentheta=Ntheta, lent=Ntauto, lenph=Nphi, lenq1=Nq1, lenph1=Nphi1, updatet=True, chunks=chunks) / 2
+                    out = (
+                        out_old / 2
+                        + phononwind_xx(**args, lentheta=Ntheta, lent=Ntauto, lenph=Nphi, lenq1=Nq1, lenph1=Nphi1, updatet=True, chunks=chunks) / 2
+                    )
                 else:
-                    out = out_old / 2 + phononwind_xy(**args, lentheta=Ntheta, lent=Ntauto, lenph=Nphi, lenq1=Nq1, lenph1=Nphi1, updatet=True, chunks=chunks) / 2
+                    out = (
+                        out_old / 2
+                        + phononwind_xy(**args, lentheta=Ntheta, lent=Ntauto, lenph=Nphi, lenq1=Nq1, lenph1=Nphi1, updatet=True, chunks=chunks) / 2
+                    )
             else:
                 ## refine only needed angles theta if A3 is theta dependent to save computation time
                 theta_mask = out_error_all / out_norm >= target_accuracy
@@ -230,7 +288,9 @@ def dragcoeff_iso(dij, A3, qBZ, ct, cl, beta, burgers, T, modes='all', Nt=321, N
                     }
                     newargs['cl'] = args['cl']
                     newNtheta = len(newargs['a3'][0, 0, 0, 0, 0, 0])
-                    out_newpoints = phononwind_xx(**newargs, lentheta=newNtheta, lent=Ntauto, lenph=Nphi, lenq1=Nq1, lenph1=Nphi1, updatet=True, chunks=chunks)
+                    out_newpoints = phononwind_xx(
+                        **newargs, lentheta=newNtheta, lent=Ntauto, lenph=Nphi, lenq1=Nq1, lenph1=Nphi1, updatet=True, chunks=chunks
+                    )
                 else:
                     newargs = {
                         'dij': (dijtmp[:, :, :, err_mask])[:, :, :, theta_mask],
@@ -245,7 +305,9 @@ def dragcoeff_iso(dij, A3, qBZ, ct, cl, beta, burgers, T, modes='all', Nt=321, N
                         'debye': Debye_series,
                     }
                     newNtheta = len(newargs['a3'][0, 0, 0, 0, 0, 0])
-                    out_newpoints = phononwind_xy(**newargs, lentheta=newNtheta, lent=Ntauto, lenph=Nphi, lenq1=Nq1, lenph1=Nphi1, updatet=True, chunks=chunks)
+                    out_newpoints = phononwind_xy(
+                        **newargs, lentheta=newNtheta, lent=Ntauto, lenph=Nphi, lenq1=Nq1, lenph1=Nphi1, updatet=True, chunks=chunks
+                    )
                 for th, thi in enumerate(theta_refine):
                     out[thi] = out_old[thi] / 2 + out_newpoints[th] / 2
             err_mask = out != 0
@@ -275,30 +337,166 @@ def dragcoeff_iso(dij, A3, qBZ, ct, cl, beta, burgers, T, modes='all', Nt=321, N
     if modes in ('all', 'TT'):
         if maxrec < 0:  ## bypass adaptive grid if requested by user
             Ntauto = int((1 + beta) * Nt)  ## we know we need more points at higher beta, so already start from higher value
-            BTT = phononwind_xx(dij=dij, a3=A3, qbz=qBZ, ct=ct, cl=0, beta=beta, burgers=burgers, temp=T, lentheta=Ntheta, lent=Ntauto, lenph=len(dij), lenq1=Nq1, lenph1=Nphi1, updatet=False, chunks=(1, 0), r0cut=r0cut, debye=Debye_series)
+            BTT = phononwind_xx(
+                dij=dij,
+                a3=A3,
+                qbz=qBZ,
+                ct=ct,
+                cl=0,
+                beta=beta,
+                burgers=burgers,
+                temp=T,
+                lentheta=Ntheta,
+                lent=Ntauto,
+                lenph=len(dij),
+                lenq1=Nq1,
+                lenph1=Nphi1,
+                updatet=False,
+                chunks=(1, 0),
+                r0cut=r0cut,
+                debye=Debye_series,
+            )
         else:
-            BTT = adaptive_t_chunks(dij=dij, A3=A3, qBZ=qBZ, cs=ct, beta=beta, burgers=burgers, T=T, Nq1=Nq1, Nphi1=Nphi1, Debye_series=Debye_series, beta_long=False, r0cut=r0cut, Nt_total=Nt_total, Nchunks=Nchunks, mode='TT')
+            BTT = adaptive_t_chunks(
+                dij=dij,
+                A3=A3,
+                qBZ=qBZ,
+                cs=ct,
+                beta=beta,
+                burgers=burgers,
+                T=T,
+                Nq1=Nq1,
+                Nphi1=Nphi1,
+                Debye_series=Debye_series,
+                beta_long=False,
+                r0cut=r0cut,
+                Nt_total=Nt_total,
+                Nchunks=Nchunks,
+                mode='TT',
+            )
 
     if modes in ('all', 'LL'):
         if maxrec < 0:
             Ntauto = int((1 + beta / 2) * Nt)
-            BLL = phononwind_xx(dij=dij, a3=A3, qbz=qBZ, ct=ct, cl=cl, beta=beta, burgers=burgers, temp=T, lentheta=Ntheta, lent=Ntauto, lenph=len(dij), lenq1=Nq1, lenph1=Nphi1, updatet=False, chunks=(1, 0), r0cut=r0cut, debye=Debye_series)
+            BLL = phononwind_xx(
+                dij=dij,
+                a3=A3,
+                qbz=qBZ,
+                ct=ct,
+                cl=cl,
+                beta=beta,
+                burgers=burgers,
+                temp=T,
+                lentheta=Ntheta,
+                lent=Ntauto,
+                lenph=len(dij),
+                lenq1=Nq1,
+                lenph1=Nphi1,
+                updatet=False,
+                chunks=(1, 0),
+                r0cut=r0cut,
+                debye=Debye_series,
+            )
         else:
-            BLL = adaptive_t_chunks(dij=dij, A3=A3, qBZ=qBZ, cs=cl, beta=beta, burgers=burgers, T=T, Nq1=Nq1, Nphi1=Nphi1, Debye_series=Debye_series, beta_long=beta * ct / cl, r0cut=r0cut, Nt_total=Nt_total, Nchunks=Nchunks, mode='LL')
+            BLL = adaptive_t_chunks(
+                dij=dij,
+                A3=A3,
+                qBZ=qBZ,
+                cs=cl,
+                beta=beta,
+                burgers=burgers,
+                T=T,
+                Nq1=Nq1,
+                Nphi1=Nphi1,
+                Debye_series=Debye_series,
+                beta_long=beta * ct / cl,
+                r0cut=r0cut,
+                Nt_total=Nt_total,
+                Nchunks=Nchunks,
+                mode='LL',
+            )
 
     if modes in ('all', 'mix', 'TL'):
         if maxrec < 0:
             Ntauto = int((1 + beta / 2) * Nt)
-            BTL = phononwind_xy(dij=dij, a3=A3, qbz=qBZ, cx=ct, cy=cl, beta=beta, burgers=burgers, temp=T, lentheta=Ntheta, lent=Ntauto, lenph=len(dij), lenq1=Nq1, lenph1=Nphi1, updatet=False, chunks=(1, 0), r0cut=r0cut, debye=Debye_series)
+            BTL = phononwind_xy(
+                dij=dij,
+                a3=A3,
+                qbz=qBZ,
+                cx=ct,
+                cy=cl,
+                beta=beta,
+                burgers=burgers,
+                temp=T,
+                lentheta=Ntheta,
+                lent=Ntauto,
+                lenph=len(dij),
+                lenq1=Nq1,
+                lenph1=Nphi1,
+                updatet=False,
+                chunks=(1, 0),
+                r0cut=r0cut,
+                debye=Debye_series,
+            )
         else:
-            BTL = adaptive_t_chunks(dij=dij, A3=A3, qBZ=qBZ, cs=[ct, cl], beta=beta, burgers=burgers, T=T, Nq1=Nq1, Nphi1=Nphi1, Debye_series=Debye_series, beta_long=False, r0cut=r0cut, Nt_total=Nt_total, Nchunks=Nchunks, mode='TL')
+            BTL = adaptive_t_chunks(
+                dij=dij,
+                A3=A3,
+                qBZ=qBZ,
+                cs=[ct, cl],
+                beta=beta,
+                burgers=burgers,
+                T=T,
+                Nq1=Nq1,
+                Nphi1=Nphi1,
+                Debye_series=Debye_series,
+                beta_long=False,
+                r0cut=r0cut,
+                Nt_total=Nt_total,
+                Nchunks=Nchunks,
+                mode='TL',
+            )
 
     if modes in ('all', 'mix', 'LT'):
         if maxrec < 0:
             Ntauto = int((1 + beta) * Nt)
-            BLT = phononwind_xy(dij=dij, a3=A3, qbz=qBZ, cx=cl, cy=ct, beta=beta, burgers=burgers, temp=T, lentheta=Ntheta, lent=Ntauto, lenph=len(dij), lenq1=Nq1, lenph1=Nphi1, updatet=False, chunks=(1, 0), r0cut=r0cut, debye=Debye_series)
+            BLT = phononwind_xy(
+                dij=dij,
+                a3=A3,
+                qbz=qBZ,
+                cx=cl,
+                cy=ct,
+                beta=beta,
+                burgers=burgers,
+                temp=T,
+                lentheta=Ntheta,
+                lent=Ntauto,
+                lenph=len(dij),
+                lenq1=Nq1,
+                lenph1=Nphi1,
+                updatet=False,
+                chunks=(1, 0),
+                r0cut=r0cut,
+                debye=Debye_series,
+            )
         else:
-            BLT = adaptive_t_chunks(dij=dij, A3=A3, qBZ=qBZ, cs=[cl, ct], beta=beta, burgers=burgers, T=T, Nq1=Nq1, Nphi1=Nphi1, Debye_series=Debye_series, beta_long=False, r0cut=r0cut, Nt_total=Nt_total, Nchunks=Nchunks, mode='LT')
+            BLT = adaptive_t_chunks(
+                dij=dij,
+                A3=A3,
+                qBZ=qBZ,
+                cs=[cl, ct],
+                beta=beta,
+                burgers=burgers,
+                T=T,
+                Nq1=Nq1,
+                Nphi1=Nphi1,
+                Debye_series=Debye_series,
+                beta_long=False,
+                r0cut=r0cut,
+                Nt_total=Nt_total,
+                Nchunks=Nchunks,
+                mode='LT',
+            )
 
     if skip_theta is None:
         out = BTT + BLL + BTL + BLT
@@ -369,7 +567,19 @@ def phonondrag(disloc, beta, Nq=50, rmin=0, rmax=250, Nphi=50, skiptransonic=Tru
         if np.all(skip_theta == False):  ## ignore pylint on this one: 'is False' does not work as expected on arrays
             Bmix = np.repeat(np.inf, disloc.Ntheta)
         else:
-            Bmix = dragcoeff_iso(dij=dij, A3=A3rotated, qBZ=disloc.qBZ, ct=disloc.ct, cl=disloc.cl, beta=bt, burgers=disloc.burgers, T=disloc.T, skip_theta=skip_theta, name=disloc.name, **kwargs)
+            Bmix = dragcoeff_iso(
+                dij=dij,
+                A3=A3rotated,
+                qBZ=disloc.qBZ,
+                ct=disloc.ct,
+                cl=disloc.cl,
+                beta=bt,
+                burgers=disloc.burgers,
+                T=disloc.T,
+                skip_theta=skip_theta,
+                name=disloc.name,
+                **kwargs,
+            )
         return Bmix
 
     if Ncores == 1 or len(beta) < 2:
@@ -416,11 +626,24 @@ def mkfit_Bv(Y, Bdrag, scale_plot=1, Bmax_fit='auto'):
     beta_edgecrit = beta_edgecrit[[j for j in range(len(beta_edgecrit)) if Broom[j, -1] < Bmax_fit + np.min(Broom[:, -1])]]
     beta_screwcrit = beta_screwcrit[[j for j in range(len(beta_screwcrit)) if Broom[j, Y.scrind] < Bmax_fit + np.min(Broom[:, Y.scrind])]]
     beta_avercrit = beta_avercrit[[j for j in range(len(beta_avercrit)) if Y.Baver[j] < Bmax_fit + np.min(Y.Baver)]]
-    popt_edge, pcov_edge = curve_fit(fit_mix, beta_edgecrit[beta_edgecrit < 0.995], (Broom[: len(beta_edgecrit)])[beta_edgecrit < 0.995, -1], bounds=([0.9 * Broom[0, -1], 0.0, -0.0, -0.0], [1.1 * Broom[0, -1], 2 * Broom[0, -1], 1.0, 1.0]))
-    popt_screw, pcov_screw = curve_fit(
-        fit_mix, beta_screwcrit[beta_screwcrit < 0.995], (Broom[: len(beta_screwcrit)])[beta_screwcrit < 0.995, Y.scrind], bounds=([0.9 * Broom[0, Y.scrind], 0.0, -0.0, -0.0], [1.1 * Broom[0, Y.scrind], 2 * Broom[0, Y.scrind], 1.0, 1.0])
+    popt_edge, pcov_edge = curve_fit(
+        fit_mix,
+        beta_edgecrit[beta_edgecrit < 0.995],
+        (Broom[: len(beta_edgecrit)])[beta_edgecrit < 0.995, -1],
+        bounds=([0.9 * Broom[0, -1], 0.0, -0.0, -0.0], [1.1 * Broom[0, -1], 2 * Broom[0, -1], 1.0, 1.0]),
     )
-    popt_aver, pcov_aver = curve_fit(fit_mix, beta_avercrit[beta_avercrit < 0.995], (Y.Baver[: len(beta_avercrit)])[beta_avercrit < 0.995], bounds=([0.9 * Y.Baver[0], 0.0, -0.0, -0.0], [1.1 * Y.Baver[0], 2 * Y.Baver[0], 1.0, 1.0]))
+    popt_screw, pcov_screw = curve_fit(
+        fit_mix,
+        beta_screwcrit[beta_screwcrit < 0.995],
+        (Broom[: len(beta_screwcrit)])[beta_screwcrit < 0.995, Y.scrind],
+        bounds=([0.9 * Broom[0, Y.scrind], 0.0, -0.0, -0.0], [1.1 * Broom[0, Y.scrind], 2 * Broom[0, Y.scrind], 1.0, 1.0]),
+    )
+    popt_aver, pcov_aver = curve_fit(
+        fit_mix,
+        beta_avercrit[beta_avercrit < 0.995],
+        (Y.Baver[: len(beta_avercrit)])[beta_avercrit < 0.995],
+        bounds=([0.9 * Y.Baver[0], 0.0, -0.0, -0.0], [1.1 * Y.Baver[0], 2 * Y.Baver[0], 1.0, 1.0]),
+    )
     return popt_edge, pcov_edge, popt_screw, pcov_screw, popt_aver, pcov_aver
 
 
@@ -526,8 +749,20 @@ def B_of_sigma(Y, popt, character, mkplot=True, B0fit='weighted', resolution=500
         ax.set_ylabel(r'$B$[mPas]', **fntsettings)
         ax.set_title(ftitle, **fntsettings)
         ax.axis((0, sigma_max / 1e6, 0, Bmax * 1e3))
-        ax.plot(sigma / 1e6, Bsimple(sigma, B0) * 1e3, ':', color='gray', label=r"$\sqrt{B_0^2\!+\!\left(\frac{\sigma b}{v_\mathrm{c}}\right)^2}$, $B_0=$" + f"{1e6 * B0:.1f}" + r"$\mu$Pas")
-        ax.plot(sigma / 1e6, Bstraight(sigma, Boffset) * 1e3, ':', color='green', label=r"$B_0+\frac{\sigma b}{v_\mathrm{c}}$, $B_0=$" + f"{1e6 * Boffset:.1f}" + r"$\mu$Pas")
+        ax.plot(
+            sigma / 1e6,
+            Bsimple(sigma, B0) * 1e3,
+            ':',
+            color='gray',
+            label=r"$\sqrt{B_0^2\!+\!\left(\frac{\sigma b}{v_\mathrm{c}}\right)^2}$, $B_0=$" + f"{1e6 * B0:.1f}" + r"$\mu$Pas",
+        )
+        ax.plot(
+            sigma / 1e6,
+            Bstraight(sigma, Boffset) * 1e3,
+            ':',
+            color='green',
+            label=r"$B_0+\frac{\sigma b}{v_\mathrm{c}}$, $B_0=$" + f"{1e6 * Boffset:.1f}" + r"$\mu$Pas",
+        )
         ax.plot(sigma / 1e6, B_of_sig * 1e3, label=r"$B_\mathrm{fit}(v(\sigma))$")
         plt.xticks(**fntsettings)
         plt.yticks(**fntsettings)
@@ -542,9 +777,19 @@ def B_of_sigma(Y, popt, character, mkplot=True, B0fit='weighted', resolution=500
 def init_drag_parser(**kwargs):
     '''initializes an instance of an argparse.ArgumentParser() class with some default options, allowing additional arguments to be passed via **kwargs.'''
     parser = init_parser(**kwargs)
-    parser.add_argument('-minb', '--minb', type=float, default=0.01, help='smallest normalized gliding velocity (units of ct by default, see option -beta_reference)')
-    parser.add_argument('-maxb', '--maxb', type=float, default=0.99, help='largest normalized gliding velocity (units of ct by default, see option -beta_reference)')
-    parser.add_argument('-Nbeta', '--Nbeta', type=int, default=99, help="""number of velocities to consider ranging from minb to maxb (as fractions of transverse sound speed)""")
+    parser.add_argument(
+        '-minb', '--minb', type=float, default=0.01, help='smallest normalized gliding velocity (units of ct by default, see option -beta_reference)'
+    )
+    parser.add_argument(
+        '-maxb', '--maxb', type=float, default=0.99, help='largest normalized gliding velocity (units of ct by default, see option -beta_reference)'
+    )
+    parser.add_argument(
+        '-Nbeta',
+        '--Nbeta',
+        type=int,
+        default=99,
+        help="""number of velocities to consider ranging from minb to maxb (as fractions of transverse sound speed)""",
+    )
     parser.add_argument(
         '-modes',
         '--modes',
@@ -577,9 +822,27 @@ def init_drag_parser(**kwargs):
         help=""""EXPERIMENTAL FEATURE - number of temperatures between baseT and maxT
                         (WARNING: implementation of temperature dependence is incomplete!)""",
     )
-    parser.add_argument('-constantrho', '--constantrho', type=str2bool, default=False, help='set to True to override thermal expansion coefficient and use alpha_a = 0 for T > baseT')
+    parser.add_argument(
+        '-constantrho',
+        '--constantrho',
+        type=str2bool,
+        default=False,
+        help='set to True to override thermal expansion coefficient and use alpha_a = 0 for T > baseT',
+    )
     parser.add_argument('-increaseTby', '--increaseTby', type=float, default=300, help='so that maxT=baseT+increaseTby (units=Kelvin)')
-    parser.add_argument('-beta_reference', '--beta_reference', default='base', type=str, help="""define beta=v/ct, choosing ct at baseT ('base') or current T ('current') as we increase temperature""")
-    parser.add_argument('-phononwind_opts', '--phononwind_opts', type=ast.literal_eval, default={}, help="""pass additional options to the phononwind subroutine (formatted as a dictionary)""")
+    parser.add_argument(
+        '-beta_reference',
+        '--beta_reference',
+        default='base',
+        type=str,
+        help="""define beta=v/ct, choosing ct at baseT ('base') or current T ('current') as we increase temperature""",
+    )
+    parser.add_argument(
+        '-phononwind_opts',
+        '--phononwind_opts',
+        type=ast.literal_eval,
+        default={},
+        help="""pass additional options to the phononwind subroutine (formatted as a dictionary)""",
+    )
     parser.add_argument('-allplots', '--allplots', action='store_true', help='set to show more B_of_sigma plots for each metal')
     return parser

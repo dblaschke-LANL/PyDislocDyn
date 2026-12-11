@@ -1,6 +1,6 @@
 # Author: Daniel N. Blaschke
 # Copyright (c) 2018, Triad National Security, LLC. All rights reserved.
-# Date: Sept. 16, 2025 - Sept. 19, 2026
+# Date: Sept. 16, 2025 - Dec. 10, 2026
 """This submodule contains various subroutines that are accelerated using just-in-time compiler numba.
 For the Fortran-implementation of these subroutines, see subroutines.f90."""
 
@@ -19,7 +19,9 @@ def elasticA3(C2, C3):
                 for jj in range(3):
                     for k in range(3):
                         for kk in range(3):
-                            A3[i, ii, j, jj, k, kk] += C2[i, ii, jj, kk] * delta[j, k] + C2[j, jj, ii, kk] * delta[i, k] + C2[ii, jj, k, kk] * delta[i, j]
+                            A3[i, ii, j, jj, k, kk] += (
+                                C2[i, ii, jj, kk] * delta[j, k] + C2[j, jj, ii, kk] * delta[i, k] + C2[ii, jj, k, kk] * delta[i, j]
+                            )
     return A3
 
 
@@ -60,7 +62,11 @@ def dragcoeff_iso_computepoly_A3qt2(qt, qtshift, A3, lentph):
                 for kk in range(3):
                     for ii in range(3):
                         for jj in range(3):
-                            np.add(A3qt2[i, j, k, kk], np.multiply(qt[ii], np.multiply(qtshift[jj], A3[i, ii, j, jj, k, kk], tmp), tmp), A3qt2[i, j, k, kk])
+                            np.add(
+                                A3qt2[i, j, k, kk],
+                                np.multiply(qt[ii], np.multiply(qtshift[jj], A3[i, ii, j, jj, k, kk], tmp), tmp),
+                                A3qt2[i, j, k, kk],
+                            )
 
     return A3qt2
 
@@ -75,7 +81,11 @@ def dragcoeff_iso_computepoly_part1(qt, delta1, A3qt2, lentph):
             for l in range(3):
                 for j in range(3):
                     for i in range(3):
-                        np.add(part1[l, j, k, kk], np.multiply(np.subtract(delta1[l, i], np.multiply(qt[l], qt[i], tmp), tmp), A3qt2[i, j, k, kk], tmp), part1[l, j, k, kk])
+                        np.add(
+                            part1[l, j, k, kk],
+                            np.multiply(np.subtract(delta1[l, i], np.multiply(qt[l], qt[i], tmp), tmp), A3qt2[i, j, k, kk], tmp),
+                            part1[l, j, k, kk],
+                        )
 
     return part1
 
@@ -90,7 +100,13 @@ def dragcoeff_iso_computepoly_part2(qtshift, delta2, mag, A3qt2, dphi1, lentph):
             for l in range(3):
                 for j in range(3):
                     for m in range(3):
-                        np.add(part2[l, j, n, nn], np.multiply(np.subtract(delta2[j, m], np.divide(np.multiply(qtshift[j], qtshift[m], tmp), mag, tmp), tmp), A3qt2[l, m, n, nn], tmp), part2[l, j, n, nn])
+                        np.add(
+                            part2[l, j, n, nn],
+                            np.multiply(
+                                np.subtract(delta2[j, m], np.divide(np.multiply(qtshift[j], qtshift[m], tmp), mag, tmp), tmp), A3qt2[l, m, n, nn], tmp
+                            ),
+                            part2[l, j, n, nn],
+                        )
     np.multiply(part2, dphi1, part2)
     return part2
 
@@ -159,7 +175,9 @@ def dragcoeff_iso_computepoly(A3, phi, qvec, qtilde, t, phi1, longitudinal=False
         sqrtcosphi = np.reshape(np.outer(np.sqrt(1 - t**2), np.cos(phi)), (lentph))
         sqrtt = np.reshape(np.outer(np.sqrt(1 - t**2), np.ones(lenph)), (lentph))
     else:
-        mag = np.reshape(np.outer(np.ones(lent), np.ones(lenph)) + np.outer(qtilde**2, np.ones(lenph)) - 2 * t * np.outer(qtilde, np.ones(lenph)), (lentph))
+        mag = np.reshape(
+            np.outer(np.ones(lent), np.ones(lenph)) + np.outer(qtilde**2, np.ones(lenph)) - 2 * t * np.outer(qtilde, np.ones(lenph)), (lentph)
+        )
         for i in range(3):
             qv[i] = np.outer(qtilde, qvec[i])
         # pieces for qt:
@@ -226,7 +244,9 @@ def dragcoeff_iso_computeprefactor(qBZ, cs, beta_list, burgers, q1, phi, qtilde,
             c_T = c1
         c1qBZ = c1 * qBZ
         c2qBZ = c1qBZ  ## c2 and beta do not appear in phonon distributions since they were eliminated by the energy-cons delta fct. relating omega_2 to omega_1-Omega_q:
-        q1h4 = (qBZ * q1) ** 4  ## one power less due to not substituting q->t; but instead have new Jacobian from q -> qtilde=q/q1 leading to same power as below
+        q1h4 = (
+            qBZ * q1
+        ) ** 4  ## one power less due to not substituting q->t; but instead have new Jacobian from q -> qtilde=q/q1 leading to same power as below
         prefac = (1000 * np.pi * hbar * qBZ * burgers**2 * c_T**4 / (4 * beta1 * c1**2 * c2**2 * (2 * np.pi) ** 5)) * (np.outer(1 / qtilde, csphi))
         ## take beta1 here, i.e. c2 and beta2 do not appear since they were eliminated by the energy-conserving delta fct. relating omega_2 to omega_1-Omega_q:
         OneMinBtqcosph1 = np.outer(np.ones(lent), np.ones(lenphi)) - beta1 * np.outer(qtilde, csphi)
@@ -239,7 +259,9 @@ def dragcoeff_iso_computeprefactor(qBZ, cs, beta_list, burgers, q1, phi, qtilde,
             ct_over_cl = beta_L / beta
             beta = beta_L
         ### multiply by 1000 to get the result in mPas instead of Pas; also multiply by Burgers vector squared since we scaled that out in dij
-        prefac = (1000 * np.pi * hbar * qBZ * burgers**2 * ct_over_cl**4 / (2 * beta * (2 * np.pi) ** 5)) * (np.outer(np.ones(lent), csphi / (np.ones(lenphi) - (beta * csphi) ** 2)) / qtilde)
+        prefac = (1000 * np.pi * hbar * qBZ * burgers**2 * ct_over_cl**4 / (2 * beta * (2 * np.pi) ** 5)) * (
+            np.outer(np.ones(lent), csphi / (np.ones(lenphi) - (beta * csphi) ** 2)) / qtilde
+        )
         OneMinBtqcosph1 = np.outer(np.ones(lent), np.ones(lenphi)) - beta * qtilde * np.outer(np.ones(lent), csphi)
     if Debye_series and r0cut <= 0:
         hbarcsqBZ_TkB = hbar * c1qBZ / (T * kB)
@@ -250,14 +272,19 @@ def dragcoeff_iso_computeprefactor(qBZ, cs, beta_list, burgers, q1, phi, qtilde,
             prefac *= qlimitratio**4
             hbarcsqBZ_TkB *= qlimitratio
         distri = prefac * (
-            -(beta1 / 2) * qtilde_csphi / OneMinBtqcosph1 + (hbarcsqBZ_TkB**2 / 36) * (beta1 * qtilde_csphi) - (hbarcsqBZ_TkB**4 / (30 * 4 * 24)) * (1 - (OneMinBtqcosph1) ** 3) + (hbarcsqBZ_TkB**6 / (42 * 5 * 720)) * (1 - (OneMinBtqcosph1) ** 5)
+            -(beta1 / 2) * qtilde_csphi / OneMinBtqcosph1
+            + (hbarcsqBZ_TkB**2 / 36) * (beta1 * qtilde_csphi)
+            - (hbarcsqBZ_TkB**4 / (30 * 4 * 24)) * (1 - (OneMinBtqcosph1) ** 3)
+            + (hbarcsqBZ_TkB**6 / (42 * 5 * 720)) * (1 - (OneMinBtqcosph1) ** 5)
         )
         return distri
     if r0cut <= 0:
         distri = dragcoeff_iso_phonondistri(prefac, T, c1qBZ, c2qBZ, q1, q1h4, OneMinBtqcosph1, lenq1, lent, lenphi)
     else:
         if isinstance(cs, list):
-            cut = np.ones((lenq1, lent, lenphi)) + (qBZ * r0cut) ** 2 * np.reshape(np.outer(np.outer(q1**2, qtilde**2), np.ones(lenphi)), (lenq1, lent, lenphi))
+            cut = np.ones((lenq1, lent, lenphi)) + (qBZ * r0cut) ** 2 * np.reshape(
+                np.outer(np.outer(q1**2, qtilde**2), np.ones(lenphi)), (lenq1, lent, lenphi)
+            )
         else:
             cut = np.ones((lenq1, lent, lenphi)) + (qBZ * r0cut) ** 2 * np.reshape(np.outer(q1**2, qtilde**2), (lenq1, lent, lenphi))
         distri = dragcoeff_iso_phonondistri(prefac, T, c1qBZ, c2qBZ, q1, q1h4, OneMinBtqcosph1, lenq1, lent, lenphi) / (cut)
@@ -370,7 +397,9 @@ def computeprefactorHighT(qBZ, cs, beta_list, burgers, phi, qtilde, T):
     return distri
 
 
-def dragcoeff_iso_onemode(dij, A3, qBZ, cs, beta, burgers, T, Nt=500, Nq1=400, Nphi1=50, Debye_series=False, beta_long=False, updatet=False, chunks=(1, 0), r0cut=-1):
+def dragcoeff_iso_onemode(
+    dij, A3, qBZ, cs, beta, burgers, T, Nt=500, Nq1=400, Nphi1=50, Debye_series=False, beta_long=False, updatet=False, chunks=(1, 0), r0cut=-1
+):
     '''Subroutine of dragcoeff_iso(): Computes one of the four modes (TT, LL, TL, LT where T=transverse, L=longitudinal) contributing to the drag coefficient from phonon wind for an isotropic crystal.
     Required inputs are the dislocation displacement gradient (times magnitude q and rescaled by the Burgers vector) dij in Fourier space,
     being a 3x3xNthetaxNphi array where theta is the angle parametrizing the dislocation type and phi is the polar angle in Fourier space. Additionally, the array of shifted 3rd order elastic constants A3 in units of the shear modulus mu,
@@ -447,7 +476,11 @@ def dragcoeff_iso_onemode(dij, A3, qBZ, cs, beta, burgers, T, Nt=500, Nq1=400, N
                 else:
                     qtilde = np.linspace(subqtmin, subqtmax, Nt)
         ###
-        t = np.outer((qtilde + (1 - c1**2 / c2**2) / qtilde) / 2, np.ones(len(phi))) + np.outer(np.ones(len(qtilde)), (c1 * beta2 / c2) * np.abs(np.cos(phi))) - np.outer(qtilde / 2, (beta2 * np.cos(phi)) ** 2)
+        t = (
+            np.outer((qtilde + (1 - c1**2 / c2**2) / qtilde) / 2, np.ones(len(phi)))
+            + np.outer(np.ones(len(qtilde)), (c1 * beta2 / c2) * np.abs(np.cos(phi)))
+            - np.outer(qtilde / 2, (beta2 * np.cos(phi)) ** 2)
+        )
         ### when integrating t later, need to slice such that -1<=t<=1 is ensured;
         ### also notice that this restricts the range of qtilde, i.e.: abs(1-c1/c2)/(1+beta2) <= qtilde <= (1+c1/c2)/(1-beta2) for all c1, c2; hence the definitions above for qt_min and qt_max
         prefactor1 = dragcoeff_iso_computeprefactor(qBZ, cs, [beta, beta_L], burgers, q1, phi, qtilde, T, r0cut=r0cut, Debye_series=Debye_series)
@@ -472,7 +505,11 @@ def dragcoeff_iso_onemode(dij, A3, qBZ, cs, beta, burgers, T, Nt=500, Nq1=400, N
                 t = np.linspace(tmin + dt, tmax - dt, Nt)
             else:
                 t = np.linspace(tmin, tmax, Nt)
-        qtilde = 2 * (np.outer(t, np.ones(len(phi))) - beta1 * np.outer(np.ones(len(t)), np.abs(np.cos(phi)))) / np.outer(np.ones(len(t)), (1 - (beta1 * np.cos(phi)) ** 2))
+        qtilde = (
+            2
+            * (np.outer(t, np.ones(len(phi))) - beta1 * np.outer(np.ones(len(t)), np.abs(np.cos(phi))))
+            / np.outer(np.ones(len(t)), (1 - (beta1 * np.cos(phi)) ** 2))
+        )
         qtilde[qtilde == 0] = 1e-30  ## avoid 1/0
 
         if Debye_series and r0cut <= 0:
@@ -516,8 +553,40 @@ def phononwind_xx(dij, a3, qbz, ct, cl, beta, burgers, temp, lentheta, lent, len
     if len(A3) == 1:
         A3 = A3[0]  ## detect isotropic case
     if cl > 0:
-        return dragcoeff_iso_onemode(dij=np.moveaxis(dij, 0, -1), A3=A3, qBZ=qbz, cs=cl, beta=beta, burgers=burgers, T=temp, Nt=lent, Nq1=lenq1, Nphi1=lenph1, Debye_series=debye, beta_long=beta * ct / cl, r0cut=r0cut, updatet=updatet, chunks=chunks)
-    return dragcoeff_iso_onemode(dij=np.moveaxis(dij, 0, -1), A3=A3, qBZ=qbz, cs=ct, beta=beta, burgers=burgers, T=temp, Nt=lent, Nq1=lenq1, Nphi1=lenph1, Debye_series=debye, beta_long=False, r0cut=r0cut, updatet=updatet, chunks=chunks)
+        return dragcoeff_iso_onemode(
+            dij=np.moveaxis(dij, 0, -1),
+            A3=A3,
+            qBZ=qbz,
+            cs=cl,
+            beta=beta,
+            burgers=burgers,
+            T=temp,
+            Nt=lent,
+            Nq1=lenq1,
+            Nphi1=lenph1,
+            Debye_series=debye,
+            beta_long=beta * ct / cl,
+            r0cut=r0cut,
+            updatet=updatet,
+            chunks=chunks,
+        )
+    return dragcoeff_iso_onemode(
+        dij=np.moveaxis(dij, 0, -1),
+        A3=A3,
+        qBZ=qbz,
+        cs=ct,
+        beta=beta,
+        burgers=burgers,
+        T=temp,
+        Nt=lent,
+        Nq1=lenq1,
+        Nphi1=lenph1,
+        Debye_series=debye,
+        beta_long=False,
+        r0cut=r0cut,
+        updatet=updatet,
+        chunks=chunks,
+    )
 
 
 def phononwind_xy(dij, a3, qbz, cx, cy, beta, burgers, temp, lentheta, lent, lenph, lenq1, lenph1, updatet, chunks, r0cut, debye):
@@ -525,4 +594,20 @@ def phononwind_xy(dij, a3, qbz, cx, cy, beta, burgers, temp, lentheta, lent, len
     A3 = np.moveaxis(a3, -1, 0)
     if len(A3) == 1:
         A3 = A3[0]  ## detect isotropic case
-    return dragcoeff_iso_onemode(dij=np.moveaxis(dij, 0, -1), A3=A3, qBZ=qbz, cs=[cx, cy], beta=beta, burgers=burgers, T=temp, Nt=lent, Nq1=lenq1, Nphi1=lenph1, Debye_series=debye, beta_long=False, r0cut=r0cut, updatet=updatet, chunks=chunks)
+    return dragcoeff_iso_onemode(
+        dij=np.moveaxis(dij, 0, -1),
+        A3=A3,
+        qBZ=qbz,
+        cs=[cx, cy],
+        beta=beta,
+        burgers=burgers,
+        T=temp,
+        Nt=lent,
+        Nq1=lenq1,
+        Nphi1=lenph1,
+        Debye_series=debye,
+        beta_long=False,
+        r0cut=r0cut,
+        updatet=updatet,
+        chunks=chunks,
+    )

@@ -46,7 +46,7 @@ Homepage = "https://github.com/dblaschke-LANL/PyDislocDyn"
 Issues = "https://github.com/dblaschke-LANL/PyDislocDyn/issues"
 
 [tool.ruff]
-line-length = 256
+line-length = 150
 
 [tool.ruff.lint]
 ignore = ["I001", # do not want to sort imports

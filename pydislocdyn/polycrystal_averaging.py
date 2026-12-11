@@ -2,7 +2,7 @@
 # Compute averages of elastic constants for polycrystals
 # Author: Daniel N. Blaschke
 # Copyright (c) 2018, Triad National Security, LLC. All rights reserved.
-# Date: Nov. 7, 2017 - Oct. 22, 2026
+# Date: Nov. 7, 2017 - Dec. 10, 2026
 """This script will compute polycrystal averages of second and third order elastic constants;
 it is not meant to be used as a module. By default, all metals predefined in pydislocdyn.metal_data
 will be taken into account unless the user passes input files (or keywords for some of

@@ -1,7 +1,7 @@
 # Compilation of various useful data for metals; all numbers are given in SI units
 # Author: Daniel N. Blaschke
 # Copyright (c) 2018, Triad National Security, LLC. All rights reserved.
-# Date: Nov. 3, 2017 - Sept. 22, 2026
+# Date: Nov. 3, 2017 - Dec. 10, 2026
 '''This module contains dictionaries of various material properties. Use function 'writeinputfile' to write a PyDislocDyn input file for a specific metal predefined in this module.
 
 References for the data included in these dictionaries (see the manual and its bibliography for further details):
@@ -81,8 +81,8 @@ CRC_c12 = {'Ag':93.67e9, 'Al':60.41e9, 'Au':162.98e9, 'Be':26.7e9, 'Cd':39.50e9,
            'Mo':157.8e9, 'Nb':134.5e9, 'Pb':42.31e9, 'Pd':1.7604e11, 'Pt':250.7e9, 'Sc':0.457e11, 'Sn':61.56e9, 'Ta':154.4e9, 'Ti':92.00e9, 'V':1.190e11, 'W':204.37e9, 'Zn':36.40e9, 'Zr':72.8e9}  # fmt: skip
 CRC_c44 = {'Ag':46.12e9, 'Al':28.34e9, 'Au':42.0e9, 'Be':162.5e9, 'Cd':19.85e9, 'Co':75.5e9, 'Cr':99.0e9, 'Cu':75.7e9, 'Er':28.09e9, 'In':6.55e9, 'Ni':124.2e9, 'Fe':116e9, 'K':1.88e9, 'Mg':16.35e9,
            'Mo':109.2e9, 'Nb':28.73e9, 'Pb':14.98e9, 'Pd':0.7173e11, 'Pt':76.5e9, 'Sc':0.277e11, 'Sn':21.93e9, 'Ta':82.55e9, 'Ti':46.70e9, 'V':0.432e11, 'W':160.58e9, 'Zn':38.79e9, 'Zr':32.0e9}  # fmt: skip
-CRC_c13 = {'Be': 14.0e9, 'Cd': 39.90e9, 'Co': 102.7e9, 'Er': 22.70e9, 'In': 40.50e9, 'Mg': 21.805e9, 'Sc': 0.294e11, 'Sn': 44.00e9, 'Ti': 69.00e9, 'Zn': 53.00e9, 'Zr': 65.3e9}
-CRC_c33 = {'Be': 336.4e9, 'Cd': 50.85e9, 'Co': 358.1e9, 'Er': 85.54e9, 'In': 44.40e9, 'Mg': 61.55e9, 'Sc': 1.069e11, 'Sn': 95.52e9, 'Ti': 180.70e9, 'Zn': 63.47e9, 'Zr': 164.8e9}
+CRC_c13 = {'Be': 14.0e9, 'Cd': 39.90e9, 'Co': 102.7e9, 'Er': 22.70e9, 'In': 40.50e9, 'Mg': 21.805e9, 'Sc': 0.294e11, 'Sn': 44.00e9, 'Ti': 69.00e9, 'Zn': 53.00e9, 'Zr': 65.3e9}  # fmt: skip
+CRC_c33 = {'Be': 336.4e9, 'Cd': 50.85e9, 'Co': 358.1e9, 'Er': 85.54e9, 'In': 44.40e9, 'Mg': 61.55e9, 'Sc': 1.069e11, 'Sn': 95.52e9, 'Ti': 180.70e9, 'Zn': 63.47e9, 'Zr': 164.8e9}  # fmt: skip
 CRC_c66 = {'In': 12.20e9, 'Sn': 23.36e9}
 
 CRC_ZenerA = {}  ## Zener anisotropy for cubic metals, determined from their SOECs
@@ -90,7 +90,7 @@ CRC_ZenerA = {}  ## Zener anisotropy for cubic metals, determined from their SOE
 # lattice constants in m:
 CRC_a = {'Ag':4.0857e-10, 'Al':4.0496e-10, 'Au':4.0782e-10, 'Be':2.2859e-10, 'Cd':2.9793e-10, 'Co':2.5071e-10, 'Cr':2.8848e-10, 'Cu':3.6146e-10, 'Er':3.5592e-10, 'In':3.253e-10, 'Ni':3.5240e-10, 'Fe':2.8665e-10, 'K':5.321e-10, 'Mg':3.2094e-10,
          'Mo':3.1470e-10, 'Nb':3.3004e-10, 'Pb':4.9502e-10, 'Pd':3.8903e-10, 'Pt':3.9242e-10, 'Sc':3.3088e-10, 'Sn':5.8318e-10, 'Ta':3.3030e-10, 'Ti':2.9506e-10, 'V':3.0240e-10, 'W':3.1652e-10, 'Zn':2.665e-10, 'Zr':3.2316e-10}  # fmt: skip
-CRC_c = {'Be': 3.5845e-10, 'Cd': 5.6196e-10, 'Co': 4.0686e-10, 'Er': 5.5850e-10, 'In': 4.9470e-10, 'Mg': 5.2107e-10, 'Sc': 5.2680e-10, 'Sn': 3.1818e-10, 'Ti': 4.6835e-10, 'Zn': 4.947e-10, 'Zr': 5.1475e-10}
+CRC_c = {'Be': 3.5845e-10, 'Cd': 5.6196e-10, 'Co': 4.0686e-10, 'Er': 5.5850e-10, 'In': 4.9470e-10, 'Mg': 5.2107e-10, 'Sc': 5.2680e-10, 'Sn': 3.1818e-10, 'Ti': 4.6835e-10, 'Zn': 4.947e-10, 'Zr': 5.1475e-10}  # fmt: skip
 # coefficient of linear thermal expansion in [K^-1]:
 CRC_alpha_a = {'Ag':18.9e-6, 'Al':23.1e-6, 'Au':14.2e-6, 'Be':11.3e-6, 'Cd':30.8e-6, 'Co':13.0e-6, 'Cr':4.9e-6, 'Cu':16.5e-6, 'Er':12.2e-6, 'In':32.1e-6, 'Ni':13.4e-6, 'Fe':11.8e-6, 'K':83.3e-6, 'Mg':24.8e-6,
                'Mo':4.8e-6, 'Nb':7.3e-6, 'Pb':28.9e-6, 'Pd':11.8e-6, 'Pt':8.8e-6, 'Sc':10.2e-06, 'Sn':22.0e-6, 'Ta':6.3e-6, 'Ti':8.6e-6, 'V':8.4e-6, 'W':4.5e-6, 'Zn':30.2e-6, 'Zr':5.7e-6}  # fmt: skip
@@ -125,16 +125,16 @@ c112 = {'Ag':-529e9, 'Al':-315e9, 'Au':-922e9, 'Be':-650e9, 'Cd':-114e9, 'Co':-1
 c113 = {'Be': -530e9, 'Cd': -197e9, 'Co': -766e9, 'Er': -30e9, 'Mg': 30e9, 'Sc': -0.320e11, 'Sn': -467e9, 'Ti': 17e9, 'Zn': -270e9, 'Zr': -95.9e9}
 c123 = {'Ag':189e9, 'Al':36e9, 'Au':-233e9, 'Be':10e9, 'Cd':-110e9, 'Co':-429e9, 'Cu':-50e9, 'Er':711e9, 'Fe':-578e9, 'K':-12.7e9, 'Mg':-76e9,
         'Mo':-617e9, 'Nb':-467e9, 'Ni':-210e9, 'Pb':72e9, 'Pd':-0.35e11, 'Pt':-0.58e11, 'Sc':-0.526e11, 'Sn':128e9, 'Ta':-30.3e9, 'Ti':-162e9, 'W':-742.1e9, 'Zn':-210e9, 'Zr':37.2e9}  # fmt: skip
-c133 = {'Be': -780e9, 'Cd': -268e9, 'Co': -511e9, 'Er': -300e9, 'Mg': -86e9, 'Sc': -0.261e11, 'Sn': -186e9, 'Ti': -383e9, 'Zn': -350e9, 'Zr': -270.6e9}
+c133 = {'Be': -780e9, 'Cd': -268e9, 'Co': -511e9, 'Er': -300e9, 'Mg': -86e9, 'Sc': -0.261e11, 'Sn': -186e9, 'Ti': -383e9, 'Zn': -350e9, 'Zr': -270.6e9}  # fmt: skip
 c144 = {'Ag':56e9, 'Al':-23e9, 'Au':-13e9, 'Be':-110e9, 'Cd':227e9, 'Co':133e9, 'Cu':-3e9, 'Er':-80e9, 'Fe':-836e9, 'K':-13.2e9, 'Mg':-30e9,
         'Mo':-269e9, 'Nb':-343e9, 'Ni':-140e9, 'Pb':41e9, 'Pd':1.05e11, 'Pt':1.73e11, 'Sc':-0.526e11, 'Sn':-162e9, 'Ta':-437.9e9, 'Ti':-263e9, 'W':-786.4e9, 'Zn':-10e9, 'Zr':37.2e9}  # fmt: skip
 c155 = {'Be': -490e9, 'Cd': -332e9, 'Co': -1486e9, 'Er': 9.5e9, 'Mg': -58e9, 'Sc': -2.61e11, 'Sn': -177e9, 'Ti': 117e9, 'Zn': 250e9, 'Zr': -270.6e9}
-c166 = {'Ag': -637e9, 'Al': -340e9, 'Au': -648e9, 'Cu': -780e9, 'Fe': -530e9, 'K': -9.4e9, 'Mo': -893e9, 'Nb': -167.7e9, 'Ni': -920e9, 'Pb': -323e9, 'Pd': -9.82e11, 'Pt': -13.83e11, 'Sn': -191e9, 'Ta': -320.6e9, 'W': -924.6e9}
+c166 = {'Ag': -637e9, 'Al': -340e9, 'Au': -648e9, 'Cu': -780e9, 'Fe': -530e9, 'K': -9.4e9, 'Mo': -893e9, 'Nb': -167.7e9, 'Ni': -920e9, 'Pb': -323e9, 'Pd': -9.82e11, 'Pt': -13.83e11, 'Sn': -191e9, 'Ta': -320.6e9, 'W': -924.6e9}  # fmt: skip
 c222 = {'Be': -2440e9, 'Cd': -2020e9, 'Co': -5788e9, 'Er': -95e9, 'Mg': -864e9, 'Sc': -13.69e11, 'Ti': -2306e9, 'Zn': -2410e9, 'Zr': -1450e9}
-c333 = {'Be': -2590e9, 'Cd': -516e9, 'Co': -6347e9, 'Er': -150e9, 'Mg': -726e9, 'Sc': -12.26e11, 'Sn': -1427e9, 'Ti': -1617e9, 'Zn': -720e9, 'Zr': -2154e9}
-c344 = {'Be': -780e9, 'Cd': -171e9, 'Co': -210e9, 'Er': -220e9, 'Mg': -193e9, 'Sc': -2.41e11, 'Sn': -212e9, 'Ti': -383e9, 'Zn': -440e9, 'Zr': -270.6e9}
+c333 = {'Be': -2590e9, 'Cd': -516e9, 'Co': -6347e9, 'Er': -150e9, 'Mg': -726e9, 'Sc': -12.26e11, 'Sn': -1427e9, 'Ti': -1617e9, 'Zn': -720e9, 'Zr': -2154e9}  # fmt: skip
+c344 = {'Be': -780e9, 'Cd': -171e9, 'Co': -210e9, 'Er': -220e9, 'Mg': -193e9, 'Sc': -2.41e11, 'Sn': -212e9, 'Ti': -383e9, 'Zn': -440e9, 'Zr': -270.6e9}  # fmt: skip
 c366 = {'Sn': -78e9}
-c456 = {'Ag': 83e9, 'Al': -30e9, 'Au': -12e9, 'Cu': -95e9, 'Fe': -720e9, 'K': -12.0e9, 'Mo': -555e9, 'Nb': 136.6e9, 'Ni': -70e9, 'Pb': 61e9, 'Pd': 1.75e11, 'Pt': 2.88e11, 'Sn': -52e9, 'Ta': -179.1e9, 'W': -934.7e9}
+c456 = {'Ag': 83e9, 'Al': -30e9, 'Au': -12e9, 'Cu': -95e9, 'Fe': -720e9, 'K': -12.0e9, 'Mo': -555e9, 'Nb': 136.6e9, 'Ni': -70e9, 'Pb': 61e9, 'Pd': 1.75e11, 'Pt': 2.88e11, 'Sn': -52e9, 'Ta': -179.1e9, 'W': -934.7e9}  # fmt: skip
 
 ### set to "None" non-independent elastic constants (and compute the Zener anisotropy ratio for cubic metals)
 for X in cubic_metals.intersection(CRC_c11.keys()):
@@ -242,7 +242,9 @@ example_slip_planes = {
 }
 
 
-def writeinputfile(X, fname='auto', iso=False, bccslip='110', hcpslip='basal', tetrslip="1", alt_soec=False, alt_rho=False, Millerb=None, Millern0=None):
+def writeinputfile(
+    X, fname='auto', iso=False, bccslip='110', hcpslip='basal', tetrslip="1", alt_soec=False, alt_rho=False, Millerb=None, Millern0=None
+):
     '''
     Write selected data of metal X to a text file in a format key = value that can be read and understood by other parts of PyDislocDyn.
     Boolean option 'iso' is used to choose between writing single crystal values (default) and polycrystal (isotropic) averages.
@@ -308,7 +310,8 @@ def writeinputfile(X, fname='auto', iso=False, bccslip='110', hcpslip='basal', t
         if iso is True:
             toec = {"c123": ISO_c123, "c144": ISO_c144, "c456": ISO_c456}
         else:
-            toec = {"c111": c111, "c112": c112, "c113": c113, "c123": c123, "c133": c133, "c144": c144, "c155": c155, "c166": c166, "c222": c222, "c333": c333, "c344": c344, "c366": c366, "c456": c456}
+            toec = {"c111": c111, "c112": c112, "c113": c113, "c123": c123, "c133": c133, "c144": c144, "c155": c155, 
+                    "c166": c166, "c222": c222, "c333": c333, "c344": c344, "c366": c366, "c456": c456}  # fmt: skip
         for c3, toec_c3 in toec.items():
             if X in toec_c3:
                 val = toec_c3[X]

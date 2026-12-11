@@ -1,6 +1,6 @@
 # Author: Daniel N. Blaschke
 # Copyright (c) 2018, Triad National Security, LLC. All rights reserved.
-# Date: Nov. 7, 2017 - Sept. 18, 2026
+# Date: Nov. 7, 2017 - Dec. 10, 2026
 """This submodule defines the metal_props class which is one of the parents of the Dislocation class defined in linetension_calcs.py.
 Additional classes available in this module are IsoInvariants and IsoAverages which inherits from the former and is used to
 calculate averages of elastic constants. We also define a function, readinputfile, which reads a PyDislocDyn input file and
@@ -115,7 +115,13 @@ class IsoAverages(IsoInvariants):
         out = solve([self.invI1b - invI1(S2), self.invI2b - invI2(S2)], [self.lam, self.mu], dict=True)[0]
         ## plug in results for lam and mu to compute l,m,n, then combine the results into one dictionary:
         if S3 is not None:
-            out.update(solve([self.invI3b.subs(out) - invI3(S3), self.invI4b.subs(out) - invI4(S3), self.invI5b.subs(out) - invI5(S3)], [self.l, self.m, self.n], dict=True)[0])
+            out.update(
+                solve(
+                    [self.invI3b.subs(out) - invI3(S3), self.invI4b.subs(out) - invI4(S3), self.invI5b.subs(out) - invI5(S3)],
+                    [self.l, self.m, self.n],
+                    dict=True,
+                )[0]
+            )
         self.reuss = out
         return out
 
@@ -174,9 +180,21 @@ class IsoAverages(IsoInvariants):
             C3hat = UnVoigt(C3hat)
             if C2.dtype == object:
                 out2 = {lam: tmplam, mu: mu}
-                out.update(solve([(self.invI3 - invI3(C3hat)).subs(out2), (self.invI4 - invI4(C3hat)).subs(out2), (self.invI5 - invI5(C3hat)).subs(out2)], [self.l, self.m, self.n], dict=True)[0])
+                out.update(
+                    solve(
+                        [(self.invI3 - invI3(C3hat)).subs(out2), (self.invI4 - invI4(C3hat)).subs(out2), (self.invI5 - invI5(C3hat)).subs(out2)],
+                        [self.l, self.m, self.n],
+                        dict=True,
+                    )[0]
+                )
             else:
-                out.update(solve([(self.invI3 - invI3(C3hat)).subs(out), (self.invI4 - invI4(C3hat)).subs(out), (self.invI5 - invI5(C3hat)).subs(out)], [self.l, self.m, self.n], dict=True)[0])
+                out.update(
+                    solve(
+                        [(self.invI3 - invI3(C3hat)).subs(out), (self.invI4 - invI4(C3hat)).subs(out), (self.invI5 - invI5(C3hat)).subs(out)],
+                        [self.l, self.m, self.n],
+                        dict=True,
+                    )[0]
+                )
 
         self.improved = out
         return out
@@ -216,7 +234,8 @@ class metal_props:
         self.rho = 0
         self.c11 = self.c12 = self.c44 = 0
         self.c13 = self.c33 = self.c66 = 0
-        self.cij = None  ## list of 2nd order elastic constants for lower symmetries (trigonal/rhombohedral I, orthorhombic, monoclinic, and triclinic)
+        # list cij of 2nd order elastic constants for lower symmetries (trigonal/rhombohedral I, orthorhombic, monoclinic, and triclinic):
+        self.cij = None
         self.cp = None
         self.Zener = None
         self.cijk = None  ## list of 3rd order elastic constants for lower symmetries
@@ -330,7 +349,21 @@ class metal_props:
     def init_C3(self):
         '''initializes the tensor of third order elastic constants'''
         self.C3 = elasticC3(
-            c111=self.c111, c112=self.c112, c113=self.c113, c123=self.c123, c133=self.c133, c144=self.c144, c155=self.c155, c166=self.c166, c222=self.c222, c333=self.c333, c344=self.c344, c366=self.c366, c456=self.c456, cijk=self.cijk, voigt=True
+            c111=self.c111,
+            c112=self.c112,
+            c113=self.c113,
+            c123=self.c123,
+            c133=self.c133,
+            c144=self.c144,
+            c155=self.c155,
+            c166=self.c166,
+            c222=self.c222,
+            c333=self.c333,
+            c344=self.c344,
+            c366=self.c366,
+            c456=self.c456,
+            cijk=self.cijk,
+            voigt=True,
         )
 
     def compute_Lame(self, roundto=-8, include_TOEC=False, scheme='auto', simplify=True):
@@ -459,7 +492,18 @@ class metal_props:
         elif self.Vc <= 0 and self.sym == 'mono':
             self.Vc = self.ac * self.bc * self.cc * np.sin(self.betac)
         elif self.Vc <= 0 and self.sym == 'tric':
-            self.Vc = self.ac * self.bc * self.cc * np.sqrt(1 - np.cos(self.alphac) ** 2 - np.cos(self.betac) ** 2 - np.cos(self.gammac) ** 2 + 2 * np.cos(self.alphac) * np.cos(self.betac) * np.cos(self.gammac))
+            self.Vc = (
+                self.ac
+                * self.bc
+                * self.cc
+                * np.sqrt(
+                    1
+                    - np.cos(self.alphac) ** 2
+                    - np.cos(self.betac) ** 2
+                    - np.cos(self.gammac) ** 2
+                    + 2 * np.cos(self.alphac) * np.cos(self.betac) * np.cos(self.gammac)
+                )
+            )
         self.qBZ = (6 * pi**2 / self.Vc) ** third
 
     def init_all(self, **kwargs):
@@ -593,7 +637,13 @@ class metal_props:
             return Miller_to_Cart(v, lattice=((a, b, c), (alphac, betac, gammac)), normalize=normalize, reziprocal=reziprocal)
         v = np.asarray(v).astype(dtype=float)
         d = c * (np.cos(self.alphac) - np.cos(self.gammac) * np.cos(self.betac)) / np.sin(self.gammac)
-        T = np.array([[a, b * np.cos(self.gammac), c * np.cos(self.betac)], [0, b * np.sin(self.gammac), d], [0, 0, np.sqrt((c * np.sin(self.betac)) ** 2 - d**2)]])
+        T = np.array(
+            [
+                [a, b * np.cos(self.gammac), c * np.cos(self.betac)],
+                [0, b * np.sin(self.gammac), d],
+                [0, 0, np.sqrt((c * np.sin(self.betac)) ** 2 - d**2)],
+            ]
+        )
         if reziprocal:
             ## real space basis vectors a_i = T[:,i]
             V = np.dot(np.cross(T[:, 0], T[:, 1]), T[:, 2])
@@ -754,7 +804,11 @@ def Miller_to_Cart(v, lattice=None, normalize=True, reziprocal=False):
         betac *= sp.pi / sp.S(180)
         gammac *= sp.pi / sp.S(180)
     d = c * (sp.cos(alphac) - sp.cos(gammac) * sp.cos(betac)) / sp.sin(gammac)
-    T = [sp.Matrix([a, b * sp.cos(gammac), c * sp.cos(betac)]), sp.Matrix([0, b * sp.sin(gammac), d]), sp.Matrix([0, 0, sp.sqrt((c * sp.sin(betac)) ** 2 - d**2)])]
+    T = [
+        sp.Matrix([a, b * sp.cos(gammac), c * sp.cos(betac)]),
+        sp.Matrix([0, b * sp.sin(gammac), d]),
+        sp.Matrix([0, 0, sp.sqrt((c * sp.sin(betac)) ** 2 - d**2)]),
+    ]
     hcpsum = v[0] + v[1] + v[2]
     checkhcp = len(v) == 4 and ((not isinstance(hcpsum, sp.Expr) or len(hcpsum.free_symbols) == 0) and abs(v[0] + v[1] + v[2]) < 1e-12)
     if reziprocal:

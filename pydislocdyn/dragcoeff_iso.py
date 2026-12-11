@@ -2,7 +2,7 @@
 # Compute the drag coefficient of a moving dislocation from phonon wind in an isotropic crystal
 # Author: Daniel N. Blaschke
 # Copyright (c) 2018, Triad National Security, LLC. All rights reserved.
-# Date: Nov. 5, 2017 - Dec. 2, 2026
+# Date: Nov. 5, 2017 - Dec. 10, 2026
 """This script will calculate the drag coefficient from phonon wind in the isotropic limit and generate nice plots;
 it is not meant to be used as a module.
 The script takes as (optional) arguments either the names of PyDislocDyn input files or keywords for
@@ -22,12 +22,27 @@ if dir_path not in sys.path:
     sys.path.append(dir_path)
 ##
 import pydislocdyn.metal_data as data
-from pydislocdyn.utilities import printthreadinfo, _separate_options, Ncores, read_2dresults, plt, fntsettings, AutoMinorLocator, pd  ## matplotlib stuff
+from pydislocdyn.utilities import (
+    printthreadinfo,
+    _separate_options,
+    Ncores,
+    read_2dresults,
+    plt,
+    fntsettings,
+    AutoMinorLocator,
+    pd,
+)
 from pydislocdyn.dislocations import readinputfile
 from pydislocdyn.phononwind import phonondrag, B_of_sigma, init_drag_parser
 
 parser = init_drag_parser(usage=f"\n{sys.argv[0]} <options> <inputfile(s)>\n\n", description=f"{__doc__}\n")
-parser.add_argument('-Ntheta', '--Ntheta', type=int, default=2, help="""number of angles between Burgers vector and dislocation line (minimum 2, i.e. pure edge and pure screw)""")
+parser.add_argument(
+    '-Ntheta',
+    '--Ntheta',
+    type=int,
+    default=2,
+    help="""number of angles between Burgers vector and dislocation line (minimum 2, i.e. pure edge and pure screw)""",
+)
 
 #########
 if __name__ == '__main__':
@@ -135,7 +150,9 @@ if __name__ == '__main__':
 
             # and write the results to disk (in various formats)
             with open(f"drag_{X}.dat", "w", encoding="utf8") as Bfile:
-                Bfile.write(f"### B(beta,theta) for {X} in units of mPas, one row per beta, one column per theta; theta=0 is pure screw, theta=pi/2 is pure edge.\n")
+                Bfile.write(
+                    f"### B(beta,theta) for {X} in units of mPas, one row per beta, one column per theta; theta=0 is pure screw, theta=pi/2 is pure edge.\n"
+                )
                 Bfile.write('beta/theta[pi]\t' + '\t'.join(map("{:.4f}".format, Y[X].theta / np.pi)) + '\n')
                 Bfile.writelines(f"{bt:.4f}\t" + '\t'.join(map("{:.6f}".format, Bmix[bi, :, 0])) + '\n' for bi, bt in enumerate(beta))
 
@@ -166,8 +183,8 @@ if __name__ == '__main__':
         theta = Broom[X].columns.to_numpy()
 
     ## define line styles for every metal in the same plot
-    lnstyles = {'Al': '-', 'Cu': '--', 'Fe': ':', 'Nb': '-.', 'Cd': '-', 'Mg': '--', 'Zn': ':', 'Sn': '-.', 'Ni': '-.', 'Mo': '--', 'Ag': ':', 'Au': '-.', 'Ti': '-', 'Zr': '-.'}
-    metalcolors = {'Al': 'blue', 'Cu': 'orange', 'Fe': 'green', 'Nb': 'red', 'Zn': 'purple', 'Sn': 'black', 'Ag': 'lightblue', 'Au': 'goldenrod', 'Cd': 'lightgreen', 'Mg': 'lightsalmon', 'Mo': 'magenta', 'Ni': 'silver', 'Ti': 'olive', 'Zr': 'cyan'}
+    lnstyles = {'Al': '-', 'Cu': '--', 'Fe': ':', 'Nb': '-.', 'Cd': '-', 'Mg': '--', 'Zn': ':', 'Sn': '-.', 'Ni': '-.', 'Mo': '--', 'Ag': ':', 'Au': '-.', 'Ti': '-', 'Zr': '-.'}  # fmt: skip
+    metalcolors = {'Al': 'blue', 'Cu': 'orange', 'Fe': 'green', 'Nb': 'red', 'Zn': 'purple', 'Sn': 'black', 'Ag': 'lightblue', 'Au': 'goldenrod', 'Cd': 'lightgreen', 'Mg': 'lightsalmon', 'Mo': 'magenta', 'Ni': 'silver', 'Ti': 'olive', 'Zr': 'cyan'}  # fmt: skip
 
     ## define fitting fcts.:
     if modes == 'TT':  ## degree of divergence is reduced for purely transverse modes
@@ -200,24 +217,34 @@ if __name__ == '__main__':
     pcov_screw = {}
     Bmax_fit = 0.20  ## only fit up to Bmax_fit [mPas]
     for X in metal:
-        popt_edge[X], pcov_edge[X] = curve_fit(fit_edge, beta, Broom[X].iloc[:, -1], bounds=([0.9 * Broom[X].iloc[0, -1], 0.0, -0.0, -0.0, -0.0], [1.1 * Broom[X].iloc[0, -1], 2 * Broom[X].iloc[0, -1], 1.0, 1.0, 1.0]))
-        popt_screw[X], pcov_screw[X] = curve_fit(fit_screw, beta, Broom[X].iloc[:, 0], bounds=([0.9 * Broom[X].iloc[0, 0], 0.0, -0.0, -0.0, -0.0], [1.1 * Broom[X].iloc[0, 0], 2 * Broom[X].iloc[0, 0], 1.0, 1.0, 1.0]))
+        popt_edge[X], pcov_edge[X] = curve_fit(
+            fit_edge,
+            beta,
+            Broom[X].iloc[:, -1],
+            bounds=([0.9 * Broom[X].iloc[0, -1], 0.0, -0.0, -0.0, -0.0], [1.1 * Broom[X].iloc[0, -1], 2 * Broom[X].iloc[0, -1], 1.0, 1.0, 1.0]),
+        )
+        popt_screw[X], pcov_screw[X] = curve_fit(
+            fit_screw,
+            beta,
+            Broom[X].iloc[:, 0],
+            bounds=([0.9 * Broom[X].iloc[0, 0], 0.0, -0.0, -0.0, -0.0], [1.1 * Broom[X].iloc[0, 0], 2 * Broom[X].iloc[0, 0], 1.0, 1.0, 1.0]),
+        )
 
     with open("drag_iso_fit.txt", "w", encoding="utf8") as fitfile:
         if modes == 'TT':  ## degree of divergence is reduced for purely transverse modes
             fitfile.write("Fitting functions for B[$\\mu$Pas] at room temperature (transverse modes only):\nEdge dislocations:\n")
             for X in metal:
-                fitfile.write("f" + X + "(x) = {:.2f} - {:.2f}*x + {:.2f}*x**2 + {:.2f}*log(1-x**2) + {:.2f}*(1/(1-x**2)**(1/2) - 1)\n".format(*1e3 * popt_edge[X]))
+                fitfile.write("f" + X + "(x) = {:.2f} - {:.2f}*x + {:.2f}*x**2 + {:.2f}*log(1-x**2) + {:.2f}*(1/(1-x**2)**(1/2) - 1)\n".format(*1e3 * popt_edge[X]))  # fmt: skip
             fitfile.write("\nScrew dislocations:\n")
             for X in metal:
                 fitfile.write("f" + X + "(x) = {:.2f} - {:.2f}*x + {:.2f}*x**2 + {:.2f}*x**4 + {:.2f}*x**16\n".format(*1e3 * popt_screw[X]))
         else:
             fitfile.write("Fitting functions for B[$\\mu$Pas] at room temperature:\nEdge dislocations:\n")
             for X in metal:
-                fitfile.write("f" + X + "(x) = {:.2f} - {:.2f}*x + {:.2f}*log(1-x**2) + {:.2f}*(1/(1-x**2)**(1/2) - 1) + {:.2f}*(1/(1-x**2)**(3/2) - 1)\n".format(*1e3 * popt_edge[X]))
+                fitfile.write("f" + X + "(x) = {:.2f} - {:.2f}*x + {:.2f}*log(1-x**2) + {:.2f}*(1/(1-x**2)**(1/2) - 1) + {:.2f}*(1/(1-x**2)**(3/2) - 1)\n".format(*1e3 * popt_edge[X]))  # fmt: skip
             fitfile.write("\nScrew dislocations:\n")
             for X in metal:
-                fitfile.write("f" + X + "(x) = {:.2f} - {:.2f}*x + {:.2f}*x**2 + {:.2f}*log(1-x**2) + {:.2f}*(1/(1-x**2)**(1/2) - 1)\n".format(*1e3 * popt_screw[X]))
+                fitfile.write("f" + X + "(x) = {:.2f} - {:.2f}*x + {:.2f}*x**2 + {:.2f}*log(1-x**2) + {:.2f}*(1/(1-x**2)**(1/2) - 1)\n".format(*1e3 * popt_screw[X]))  # fmt: skip
         fitfile.write("\nwhere $x=v/c_{\\mathrm{t}$\n\n")
         fitfile.write(" & " + " & ".join(metal) + r" \\\hline\hline")
         fitfile.write("\n $c_{\\mathrm{t}}$")
@@ -255,7 +282,9 @@ if __name__ == '__main__':
                     ax.plot(beta_highres, fit_screw(beta_highres, *popt_screw[X]), ':', color='gray')
             else:
                 raise ValueError(f"keyword {filename=} undefined.")
-        ax.legend(loc='upper left', ncol=3, columnspacing=0.8, handlelength=1.2, frameon=True, shadow=False, numpoints=1, fontsize=fntsettings['fontsize'])
+        ax.legend(
+            loc='upper left', ncol=3, columnspacing=0.8, handlelength=1.2, frameon=True, shadow=False, numpoints=1, fontsize=fntsettings['fontsize']
+        )
         plt.savefig(f"B_iso_{filename}+fits.pdf", format='pdf', bbox_inches='tight')
         plt.close()
 
@@ -264,7 +293,10 @@ if __name__ == '__main__':
 
     maxerror = {}
     for X in metal:
-        maxerror[X] = {'edge': max(abs(1 - fit_edge(beta, *popt_edge[X]) / Broom[X].iloc[:, -1])), 'screw': max(abs(1 - fit_screw(beta, *popt_screw[X]) / Broom[X].iloc[:, 0]))}
+        maxerror[X] = {
+            'edge': max(abs(1 - fit_edge(beta, *popt_edge[X]) / Broom[X].iloc[:, -1])),
+            'screw': max(abs(1 - fit_screw(beta, *popt_screw[X]) / Broom[X].iloc[:, 0])),
+        }
         Y[X].vcrit_smallest = Y[X].vcrit_screw = Y[X].vcrit_edge = Y[X].ct
         Y[X].name += f"_{Y[X].sym}"
 
@@ -285,7 +317,9 @@ if __name__ == '__main__':
                 fit = fit_aver
             Xc = X + character
             if character == 'screw' and modes == 'TT':
-                print("Warning: B for screw dislocations from purely transverse phonons does not diverge. Analytic expression for B(sigma) will not be a good approximation!")
+                print(
+                    "Warning: B for screw dislocations from purely transverse phonons does not diverge. Analytic expression for B(sigma) will not be a good approximation!"
+                )
             B0[Xc], vcrit[Xc], sigma[Xc], B_of_sig[Xc] = B_of_sigma(Y[X], popt, character, mkplot=opts.allplots, B0fit='weighted', fit=fit)
         if len(metal) < 5:
             fig, ax = plt.subplots(1, 1, sharey=False, figsize=(4.0, 4.0))
