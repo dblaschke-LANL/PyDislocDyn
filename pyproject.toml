@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "PyDislocDyn"
-version = "1.4.1"
+version = "1.4.1+dev"
 authors = [
   { name="Daniel N. Blaschke", email="40176390+dblaschke-LANL@users.noreply.github.com" },
 ]
@@ -44,3 +44,17 @@ all = [
 [project.urls]
 Homepage = "https://github.com/dblaschke-LANL/PyDislocDyn"
 Issues = "https://github.com/dblaschke-LANL/PyDislocDyn/issues"
+
+[tool.ruff]
+line-length = 150
+
+[tool.ruff.lint]
+ignore = ["I001", # do not want to sort imports
+          "F401", # explicitly making things available in utilities.py for other parts of the package
+          "B006",
+          "B008",
+          "B023",
+          ]
+
+[tool.ruff.format]
+quote-style = "preserve"
