@@ -24,6 +24,7 @@ Voronov et al. 1978 (Mo), Graham, Nadler, & Chang 1968 (Nb), Riley & Skove 1973 
 Srinivasan & Girirajan 1973 (K), Ramji Rao & Ramanan 1980 (Be), Vekilov, Krasilnikov, Lugovskoy, & Lozovik 2016 (W), Suzuki 1971 (Pb), Krasilnikov, Vekilov & Mosyagin 2012 (Ta)
 TOEC data for Be, Pb, Sc, Ta, Zr, and W are from ab initio calculations at 0 or low pressure, all others were measured, see resp. references above.
 '''
+
 #################################
 from fractions import Fraction
 import numpy as np
@@ -36,42 +37,42 @@ ISO_bulk = {'Er':44.4e9, 'Mo':178e9+(2/3)*124e9, 'Pb':45.8e9, 'Pt':228.0e9, 'V':
 ISO_c11 = {}
 ISO_c12 = {}
 for X, Y in ISO_nu.items():
-    ISO_c12[X] = round(ISO_c44[X]*2*Y/(1-2*Y),-8)  ## round to same precision that we have for c44 above, i.e. 0.1GPa
-    ISO_c11[X] = ISO_c12[X]+2*ISO_c44[X]
+    ISO_c12[X] = round(ISO_c44[X] * 2 * Y / (1 - 2 * Y), -8)  ## round to same precision that we have for c44 above, i.e. 0.1GPa
+    ISO_c11[X] = ISO_c12[X] + 2 * ISO_c44[X]
 for X, Y in ISO_bulk.items():
-    ISO_c12[X] = round(Y - 2*ISO_c44[X]/3,-8)
-    ISO_c11[X] = ISO_c12[X]+2*ISO_c44[X]
+    ISO_c12[X] = round(Y - 2 * ISO_c44[X] / 3, -8)
+    ISO_c11[X] = ISO_c12[X] + 2 * ISO_c44[X]
 for X in set(ISO_c11.keys()).difference(ISO_bulk.keys()):
-    ISO_bulk[X] = round(ISO_c12[X]+2*ISO_c44[X]/3,-8)
+    ISO_bulk[X] = round(ISO_c12[X] + 2 * ISO_c44[X] / 3, -8)
 for X in set(ISO_c11.keys()).difference(ISO_nu.keys()):
-    ISO_nu[X] = round(ISO_c12[X]/(2*(ISO_c12[X]+ISO_c44[X])),3)
-ISO_young = {} ## calculate Young's modulus
+    ISO_nu[X] = round(ISO_c12[X] / (2 * (ISO_c12[X] + ISO_c44[X])), 3)
+ISO_young = {}  ## calculate Young's modulus
 for X, Y in ISO_nu.items():
-    ISO_young[X] = round(2*ISO_c44[X]*(1+Y),-8)
+    ISO_young[X] = round(2 * ISO_c44[X] * (1 + Y), -8)
 ISO_poisson = ISO_nu
 
-ISO_l = {'Al':-143e9, 'Cu':-160e9, 'Fe':-170e9, 'Nb':-610e9}
-ISO_m = {'Al':-297e9, 'Cu':-620e9, 'Fe':-770e9, 'Nb':-220e9}
-ISO_n = {'Al':-345e9, 'Cu':-1590e9, 'Fe':-1520e9, 'Nb':300e9}
+ISO_l = {'Al': -143e9, 'Cu': -160e9, 'Fe': -170e9, 'Nb': -610e9}
+ISO_m = {'Al': -297e9, 'Cu': -620e9, 'Fe': -770e9, 'Nb': -220e9}
+ISO_n = {'Al': -345e9, 'Cu': -1590e9, 'Fe': -1520e9, 'Nb': 300e9}
 
-ISO_c123 = {'Ag':-12e9, 'Au':-411e9, 'Co':-1090e9, 'Mg':-65.4e9, 'Mo':194e9, 'Ni':-185e9, 'Sn':-5e9, 'W':-429e9, 'Zn':-180e9}
-ISO_c144 = {'Ag':-160e9, 'Au':-169e9, 'Co':70e9, 'Mg':-57.4e9, 'Mo':-398e9, 'Ni':-466e9, 'Sn':-167e9, 'W':-258e9, 'Zn':-66e9}
-ISO_c456 = {'Ag':-86e9, 'Au':-127e9, 'Co':-618e9, 'Mg':-42.1e9, 'Mo':-227e9, 'Ni':0e9, 'Sn':11e9, 'W':-267e9, 'Zn':-89e9}
+ISO_c123 = {'Ag': -12e9, 'Au': -411e9, 'Co': -1090e9, 'Mg': -65.4e9, 'Mo': 194e9, 'Ni': -185e9, 'Sn': -5e9, 'W': -429e9, 'Zn': -180e9}
+ISO_c144 = {'Ag': -160e9, 'Au': -169e9, 'Co': 70e9, 'Mg': -57.4e9, 'Mo': -398e9, 'Ni': -466e9, 'Sn': -167e9, 'W': -258e9, 'Zn': -66e9}
+ISO_c456 = {'Ag': -86e9, 'Au': -127e9, 'Co': -618e9, 'Mg': -42.1e9, 'Mo': -227e9, 'Ni': 0e9, 'Sn': 11e9, 'W': -267e9, 'Zn': -89e9}
 ISO_c111 = {}
 ISO_c112 = {}
 ISO_c166 = {}
-for X, Y in ISO_c123.items(): ## convert to Murnaghan constants
-    ISO_l[X] = Y/2 + ISO_c144[X]
-    ISO_m[X] = ISO_c144[X] + 2*ISO_c456[X]
-    ISO_n[X] = 4*ISO_c456[X]
+for X, Y in ISO_c123.items():  ## convert to Murnaghan constants
+    ISO_l[X] = Y / 2 + ISO_c144[X]
+    ISO_m[X] = ISO_c144[X] + 2 * ISO_c456[X]
+    ISO_n[X] = 4 * ISO_c456[X]
 # derive cijk (resp. Toupin & Bernstein constants) from Murnaghan constants
 for X, Y in ISO_l.items():
-    ISO_c123[X] = 2*Y - 2*ISO_m[X] + ISO_n[X] ## =nu1
-    ISO_c144[X] = ISO_m[X] - ISO_n[X]/2              ## =nu2
-    ISO_c456[X] = ISO_n[X]/4                         ## =nu3
-    ISO_c112[X] = ISO_c123[X] + 2*ISO_c144[X]
-    ISO_c166[X] = ISO_c144[X] + 2*ISO_c456[X]
-    ISO_c111[X] = ISO_c112[X] + 4*ISO_c166[X]
+    ISO_c123[X] = 2 * Y - 2 * ISO_m[X] + ISO_n[X]  ## =nu1
+    ISO_c144[X] = ISO_m[X] - ISO_n[X] / 2  ## =nu2
+    ISO_c456[X] = ISO_n[X] / 4  ## =nu3
+    ISO_c112[X] = ISO_c123[X] + 2 * ISO_c144[X]
+    ISO_c166[X] = ISO_c144[X] + 2 * ISO_c456[X]
+    ISO_c111[X] = ISO_c112[X] + 4 * ISO_c166[X]
 ###
 
 CRC_c11 = {'Ag':123.99e9, 'Al':106.75e9, 'Au':192.44e9, 'Be':292.3e9, 'Cd':114.50e9, 'Co':307.1e9, 'Cr':339.8e9, 'Cu':168.3e9, 'Er':86.34e9, 'In':44.50e9, 'Ni':248.1e9, 'Fe':226e9, 'K':3.7e9, 'Mg':59.50e9,
@@ -84,7 +85,7 @@ CRC_c13 = {'Be':14.0e9, 'Cd':39.90e9, 'Co':102.7e9, 'Er':22.70e9, 'In':40.50e9, 
 CRC_c33 = {'Be':336.4e9, 'Cd':50.85e9, 'Co':358.1e9, 'Er':85.54e9, 'In':44.40e9, 'Mg':61.55e9, 'Sc':1.069e11, 'Sn':95.52e9, 'Ti':180.70e9, 'Zn':63.47e9, 'Zr':164.8e9}
 CRC_c66 = {'In':12.20e9, 'Sn':23.36e9}
 
-CRC_ZenerA = {} ## Zener anisotropy for cubic metals, determined from their SOECs
+CRC_ZenerA = {}  ## Zener anisotropy for cubic metals, determined from their SOECs
 
 CRC_a = {'Ag':4.0857e-10, 'Al':4.0496e-10, 'Au':4.0782e-10, 'Be':2.2859e-10, 'Cd':2.9793e-10, 'Co':2.5071e-10, 'Cr':2.8848e-10, 'Cu':3.6146e-10, 'Er':3.5592e-10, 'In':3.253e-10, 'Ni':3.5240e-10, 'Fe':2.8665e-10, 'K':5.321e-10, 'Mg':3.2094e-10,
          'Mo':3.1470e-10, 'Nb':3.3004e-10, 'Pb':4.9502e-10, 'Pd':3.8903e-10, 'Pt':3.9242e-10, 'Sc':3.3088e-10, 'Sn':5.8318e-10, 'Ta':3.3030e-10, 'Ti':2.9506e-10, 'V':3.0240e-10, 'W':3.1652e-10, 'Zn':2.665e-10, 'Zr':3.2316e-10} # lattice constant in m
@@ -102,15 +103,15 @@ CRC_T_m = {'Ag':1234.93, 'Al':933.47, 'Au':1337.33, 'Be':1560.15, 'Cd':594.22, '
 fcc_metals = {'Ag', 'Al', 'Au', 'Cu', 'Ni', 'Pb', 'Pd', 'Pt'}
 bcc_metals = {'Cr', 'Fe', 'K', 'Mo', 'Nb', 'Ta', 'V', 'W'}
 hcp_metals = {'Be', 'Cd', 'Co', 'Er', 'Mg', 'Ti', 'Sc', 'Zn', 'Zr'}
-bct_metals = {'Sn'} # body-centered tetragonal
-fct_metals = {'In'} # face-centered tetragonal
+bct_metals = {'Sn'}  # body-centered tetragonal
+fct_metals = {'In'}  # face-centered tetragonal
 tetr_metals = bct_metals | fct_metals
 cubic_metals = fcc_metals | bcc_metals
 all_metals = cubic_metals | hcp_metals | tetr_metals
 
-THLPG_c11 = {'Ag':122.2e9, 'Al':106.75e9, 'Au':192.9e9, 'Cu':166.1e9, 'Fe':226e9, 'Mo':461.7e9, 'Nb':246.5e9, 'Ni':250.8e9}
-THLPG_c12 = {'Ag':90.7e9, 'Al':60.41e9, 'Au':163.8e9, 'Cu':119.9e9, 'Fe':140e9, 'Mo':164.7e9, 'Nb':133.3e9, 'Ni':150e9}
-THLPG_c44 = {'Ag':45.4e9, 'Al':28.34e9, 'Au':41.5e9, 'Cu':75.6e9, 'Fe':116e9, 'Mo':108.7e9, 'Nb':28.4e9, 'Ni':123.5e9}
+THLPG_c11 = {'Ag': 122.2e9, 'Al': 106.75e9, 'Au': 192.9e9, 'Cu': 166.1e9, 'Fe': 226e9, 'Mo': 461.7e9, 'Nb': 246.5e9, 'Ni': 250.8e9}
+THLPG_c12 = {'Ag': 90.7e9, 'Al': 60.41e9, 'Au': 163.8e9, 'Cu': 119.9e9, 'Fe': 140e9, 'Mo': 164.7e9, 'Nb': 133.3e9, 'Ni': 150e9}
+THLPG_c44 = {'Ag': 45.4e9, 'Al': 28.34e9, 'Au': 41.5e9, 'Cu': 75.6e9, 'Fe': 116e9, 'Mo': 108.7e9, 'Nb': 28.4e9, 'Ni': 123.5e9}
 
 c111 = {'Ag':-843e9, 'Al':-1076e9, 'Au':-1729e9, 'Be':-2190e9, 'Cd':-2060e9, 'Co':-6710e9, 'Cu':-1271e9, 'Er':-384e9, 'Fe':-2720e9, 'K':-38.5e9, 'Mg':-663e9,
         'Mo':-3557e9, 'Nb':-2564e9, 'Ni':-2040e9, 'Pb':-547e9, 'Pd':-17.54e11, 'Pt':-24.21e11, 'Sc':-7.430e11, 'Sn':-410e9, 'Ta':-2445e9, 'Ti':-1358e9, 'W':-5230e9, 'Zn':-1760e9, 'Zr':-767.4e9}
@@ -135,7 +136,7 @@ for X in cubic_metals.intersection(CRC_c11.keys()):
     CRC_c13[X] = None
     CRC_c33[X] = None
     CRC_c66[X] = None
-    CRC_ZenerA[X] = 2*CRC_c44[X]/(CRC_c11[X] - CRC_c12[X])
+    CRC_ZenerA[X] = 2 * CRC_c44[X] / (CRC_c11[X] - CRC_c12[X])
 
 for X in cubic_metals.intersection(c111.keys()):
     c113[X] = None
@@ -156,23 +157,25 @@ for X in hcp_metals.intersection(c111.keys()):
 
 for X in tetr_metals.intersection(c111.keys()):
     c222[X] = None
-    
+
 ### compute the unit cell volumes:
 CRC_Vc = {}
 for X in cubic_metals:
-    CRC_Vc[X] = CRC_a[X]**3
+    CRC_Vc[X] = CRC_a[X] ** 3
 for X in hcp_metals:
-    CRC_Vc[X] = CRC_a[X]*CRC_a[X]*CRC_c[X]*3*np.sin(np.pi/3)
+    CRC_Vc[X] = CRC_a[X] * CRC_a[X] * CRC_c[X] * 3 * np.sin(np.pi / 3)
 for X in tetr_metals:
-    CRC_Vc[X] = CRC_a[X]*CRC_a[X]*CRC_c[X]
+    CRC_Vc[X] = CRC_a[X] * CRC_a[X] * CRC_c[X]
 
-X=Y=None
+X = Y = None
+
+
 #####################################################################################
-def expand_slipsystems(metals=all_metals,bccslip='all',hcpslip='all',tetrslip='all'):
+def expand_slipsystems(metals=all_metals, bccslip='all', hcpslip='all', tetrslip='all'):
     '''takes a list of keyword-strings for metals and appends slip system names; the output matches the file names used by writeallinputfiles().'''
     if isinstance(metals, str):
         metals = metals.split(" ")
-    elif not (isinstance(metals, (list,set)) and isinstance(next(iter(metals)), str)):
+    elif not (isinstance(metals, (list, set)) and isinstance(next(iter(metals)), str)):
         raise TypeError(f"epxected a string or list of strings but got {metals=}")
     out = []
     if bccslip == 'all':
@@ -180,58 +183,61 @@ def expand_slipsystems(metals=all_metals,bccslip='all',hcpslip='all',tetrslip='a
     else:
         slipkw_bcc = [bccslip]
     if hcpslip == 'all':
-        slipkw_hcp = ['basal','prismatic','pyramidal']
+        slipkw_hcp = ['basal', 'prismatic', 'pyramidal']
     else:
-        slipkw_hcp=[hcpslip]
+        slipkw_hcp = [hcpslip]
     for X in metals:
         if X in bcc_metals:
             for kw in slipkw_bcc:
-                out.append(X+kw)
+                out.append(X + kw)
         elif X in hcp_metals:
             for kw in slipkw_hcp:
-                out.append(X+kw)
-        elif X in fct_metals and tetrslip=='all':
+                out.append(X + kw)
+        elif X in fct_metals and tetrslip == 'all':
             for i in range(3):
-                kw = str(i+1)
-                out.append(X+kw)
-        elif X in bct_metals and tetrslip=='all':
+                kw = str(i + 1)
+                out.append(X + kw)
+        elif X in bct_metals and tetrslip == 'all':
             for i in range(10):
-                kw = str(i+1)
-                out.append(X+kw)
+                kw = str(i + 1)
+                out.append(X + kw)
         else:
             out.append(X)
     return out
 
-example_slip_planes = {'fcc':{'Millerb':[Fraction(1,2),Fraction(1,2),0],'Millern0':[-1, 1, -1]},
-                       'bcc110':{'Millerb':[Fraction(1,2),-Fraction(1,2),Fraction(1,2)],'Millern0':[1, 1, 0]},
-                       'bcc112':{'Millerb':[Fraction(1,2),-Fraction(1,2),Fraction(1,2)],'Millern0':[1, -1, -2]},
-                       'bcc123':{'Millerb':[Fraction(1,2),-Fraction(1,2),Fraction(1,2)],'Millern0':[1, -2, -3]},
-                       ### slip directions for hcp are the [1,1,bar-2,0] directions; the SOEC are invariant under rotations about the z-axis
-                       ### caveat: TOEC are only invariant under rotations about the z-axis by angles of n*pi/3; measurement was done with x-axis aligned with one of the slip directions
-                       ### therefore, may choose b parallel to x-axis
-                       'hcpbasal':{'Millerb':[-Fraction(2,3), Fraction(1,3), Fraction(1,3), 0],'Millern0':[0, 0, 0, 1]},
-                       'hcpprismatic':{'Millerb':[-Fraction(2,3), Fraction(1,3), Fraction(1,3), 0],'Millern0':[-1, 0, 1, 0]},
-                       'hcppyramidal':{'Millerb':[-Fraction(2,3), Fraction(1,3), Fraction(1,3), 0],'Millern0':[-1, 0, 1, 1]},
-                       ## for a list of slip systems in bct Sn, see Jpn J Appl Phys 32:3214  and Acta Mater. 192:1
-                       ## simplest slip system in bct with the shortest burgers vector in Sn (i.e. energetically most favorable) is bct1 and in this case
-                       ## slip plane normal may be parallel to either x or y as C2,C3 are invariant under rotations by pi/2 about the z axis
-                       'bct1':{'Millerb':[0,0,1],'Millern0':[1,0,0]},
-                       'bct2':{'Millerb':[0,0,1],'Millern0':[1,1,0]},
-                       'bct3':{'Millerb':[0,1,0],'Millern0':[1,0,0]},
-                       'bct4':{'Millerb':[Fraction(1,2),-Fraction(1,2),Fraction(1,2)],'Millern0':[1,1,0]},
-                       'bct5':{'Millerb':[1,-1,0],'Millern0':[1,1,0]},
-                       'bct6':{'Millerb':[0,1,1],'Millern0':[1,0,0]},
-                       'bct7':{'Millerb':[0,1,0],'Millern0':[0,0,1]},
-                       'bct8':{'Millerb':[1,1,0],'Millern0':[0,0,1]},
-                       'bct9':{'Millerb':[0,1,-1],'Millern0':[0,1,1]},
-                       'bct10':{'Millerb':[0,1,-1],'Millern0':[2,1,1]},
-                       ## for a list of slip systems in fct In, see Blind, George, Champier 1979, Strength of Metals and Alloys 1:175
-                       'fct1':{'Millerb':[Fraction(1,2),Fraction(1,2),0],'Millern0':[1,-1,1]},
-                       'fct2':{'Millerb':[Fraction(1,2),0,Fraction(1,2)],'Millern0':[1,1,-1]},
-                       'fct3':{'Millerb':[Fraction(1,2),0,Fraction(1,2)],'Millern0':[1,0,-1]},
-                       }
 
-def writeinputfile(X,fname='auto',iso=False,bccslip='110',hcpslip='basal',tetrslip="1",alt_soec=False,alt_rho=False,Millerb=None,Millern0=None):
+example_slip_planes = {
+    'fcc': {'Millerb': [Fraction(1, 2), Fraction(1, 2), 0], 'Millern0': [-1, 1, -1]},
+    'bcc110': {'Millerb': [Fraction(1, 2), -Fraction(1, 2), Fraction(1, 2)], 'Millern0': [1, 1, 0]},
+    'bcc112': {'Millerb': [Fraction(1, 2), -Fraction(1, 2), Fraction(1, 2)], 'Millern0': [1, -1, -2]},
+    'bcc123': {'Millerb': [Fraction(1, 2), -Fraction(1, 2), Fraction(1, 2)], 'Millern0': [1, -2, -3]},
+    ### slip directions for hcp are the [1,1,bar-2,0] directions; the SOEC are invariant under rotations about the z-axis
+    ### caveat: TOEC are only invariant under rotations about the z-axis by angles of n*pi/3; measurement was done with x-axis aligned with one of the slip directions
+    ### therefore, may choose b parallel to x-axis
+    'hcpbasal': {'Millerb': [-Fraction(2, 3), Fraction(1, 3), Fraction(1, 3), 0], 'Millern0': [0, 0, 0, 1]},
+    'hcpprismatic': {'Millerb': [-Fraction(2, 3), Fraction(1, 3), Fraction(1, 3), 0], 'Millern0': [-1, 0, 1, 0]},
+    'hcppyramidal': {'Millerb': [-Fraction(2, 3), Fraction(1, 3), Fraction(1, 3), 0], 'Millern0': [-1, 0, 1, 1]},
+    ## for a list of slip systems in bct Sn, see Jpn J Appl Phys 32:3214  and Acta Mater. 192:1
+    ## simplest slip system in bct with the shortest burgers vector in Sn (i.e. energetically most favorable) is bct1 and in this case
+    ## slip plane normal may be parallel to either x or y as C2,C3 are invariant under rotations by pi/2 about the z axis
+    'bct1': {'Millerb': [0, 0, 1], 'Millern0': [1, 0, 0]},
+    'bct2': {'Millerb': [0, 0, 1], 'Millern0': [1, 1, 0]},
+    'bct3': {'Millerb': [0, 1, 0], 'Millern0': [1, 0, 0]},
+    'bct4': {'Millerb': [Fraction(1, 2), -Fraction(1, 2), Fraction(1, 2)], 'Millern0': [1, 1, 0]},
+    'bct5': {'Millerb': [1, -1, 0], 'Millern0': [1, 1, 0]},
+    'bct6': {'Millerb': [0, 1, 1], 'Millern0': [1, 0, 0]},
+    'bct7': {'Millerb': [0, 1, 0], 'Millern0': [0, 0, 1]},
+    'bct8': {'Millerb': [1, 1, 0], 'Millern0': [0, 0, 1]},
+    'bct9': {'Millerb': [0, 1, -1], 'Millern0': [0, 1, 1]},
+    'bct10': {'Millerb': [0, 1, -1], 'Millern0': [2, 1, 1]},
+    ## for a list of slip systems in fct In, see Blind, George, Champier 1979, Strength of Metals and Alloys 1:175
+    'fct1': {'Millerb': [Fraction(1, 2), Fraction(1, 2), 0], 'Millern0': [1, -1, 1]},
+    'fct2': {'Millerb': [Fraction(1, 2), 0, Fraction(1, 2)], 'Millern0': [1, 1, -1]},
+    'fct3': {'Millerb': [Fraction(1, 2), 0, Fraction(1, 2)], 'Millern0': [1, 0, -1]},
+}
+
+
+def writeinputfile(X, fname='auto', iso=False, bccslip='110', hcpslip='basal', tetrslip="1", alt_soec=False, alt_rho=False, Millerb=None, Millern0=None):
     '''
     Write selected data of metal X to a text file in a format key = value that can be read and understood by other parts of PyDislocDyn.
     Boolean option 'iso' is used to choose between writing single crystal values (default) and polycrystal (isotropic) averages.
@@ -241,24 +247,25 @@ def writeinputfile(X,fname='auto',iso=False,bccslip='110',hcpslip='basal',tetrsl
     Likewise, 'alt_rho=True' will use the CRC_rho_sc dictionary instead of the CRC_rho one.
     Pre-defined slip systems can be overridden by explicitly passing the Burgers vector and slip plane normal via the Millerb and Millern0 keywords.
     '''
-    if fname=='auto':
+    if fname == 'auto':
         fname = X
     slip = ""
-    with open(fname+".toml","w", encoding="utf8") as outf:
+    with open(fname + ".toml", "w", encoding="utf8") as outf:
         outf.write(f"# this input file requires PyDislocDyn >=1.4.0\n# input parameters for {X} at ambient conditions\n\n")
         outf.write(f'name = "{fname}"\n')
         if X in fcc_metals:
             slip = sym = "fcc"
         elif X in bcc_metals:
             sym = 'bcc'
-            slip = sym+bccslip
+            slip = sym + bccslip
         elif X in hcp_metals:
             sym = 'hcp'
-            slip = sym+hcpslip
+            slip = sym + hcpslip
         elif X in tetr_metals:
             sym = 'tetr'
-            slip = 'bct'+tetrslip
-            if X in fct_metals: slip = 'fct'+tetrslip
+            slip = 'bct' + tetrslip
+            if X in fct_metals:
+                slip = 'fct' + tetrslip
         if iso is True:
             sym = 'iso'
         outf.write(f'sym = "{sym}"\n')
@@ -279,11 +286,11 @@ def writeinputfile(X,fname='auto',iso=False,bccslip='110',hcpslip='basal',tetrsl
                 outf.write(f'c = {CRC_c[X]}\n')
         outf.write("\n[soec]\n")
         if iso is True:
-            soec = {"c11":ISO_c11, "c12":ISO_c12, "c44":ISO_c44}
+            soec = {"c11": ISO_c11, "c12": ISO_c12, "c44": ISO_c44}
         elif alt_soec and X in THLPG_c44:
-            soec = {"c11":THLPG_c11, "c12":THLPG_c12, "c44":THLPG_c44}
+            soec = {"c11": THLPG_c11, "c12": THLPG_c12, "c44": THLPG_c44}
         else:
-            soec = {"c11":CRC_c11, "c12":CRC_c12, "c44":CRC_c44, "c13":CRC_c13, "c33":CRC_c33, "c66":CRC_c66}
+            soec = {"c11": CRC_c11, "c12": CRC_c12, "c44": CRC_c44, "c13": CRC_c13, "c33": CRC_c33, "c66": CRC_c66}
         for c2, soec_c2 in soec.items():
             val = soec_c2[X]
             if val is not None:
@@ -294,9 +301,9 @@ def writeinputfile(X,fname='auto',iso=False,bccslip='110',hcpslip='basal',tetrsl
             outf.write(f'mu = {ISO_c44[X]:e}\n')
         outf.write("\n[toec]\n")
         if iso is True:
-            toec = {"c123":ISO_c123, "c144":ISO_c144, "c456":ISO_c456}
+            toec = {"c123": ISO_c123, "c144": ISO_c144, "c456": ISO_c456}
         else:
-            toec = {"c111":c111, "c112":c112, "c113":c113, "c123":c123, "c133":c133, "c144":c144, "c155":c155, "c166":c166, "c222":c222, "c333":c333, "c344":c344, "c366":c366, "c456":c456}
+            toec = {"c111": c111, "c112": c112, "c113": c113, "c123": c123, "c133": c133, "c144": c144, "c155": c155, "c166": c166, "c222": c222, "c333": c333, "c344": c344, "c366": c366, "c456": c456}
         for c3, toec_c3 in toec.items():
             if X in toec_c3:
                 val = toec_c3[X]
@@ -304,36 +311,38 @@ def writeinputfile(X,fname='auto',iso=False,bccslip='110',hcpslip='basal',tetrsl
                     outf.write(f'{c3} = {val:e}\n')
         if Millerb is not None:
             outf.write('\n[slip]\nMillerb = "')
-            outf.write(', '.join(map(str,Millerb))+'"\n')
+            outf.write(', '.join(map(str, Millerb)) + '"\n')
             outf.write('Millern0 = "')
-            outf.write(', '.join(map(str,Millern0))+'"\n')
+            outf.write(', '.join(map(str, Millern0)) + '"\n')
         elif slip in example_slip_planes:
             outf.write('\n[slip]\n')
             for key, value in example_slip_planes[slip].items():
                 outf.write(f'{key} = "')
-                outf.write(', '.join(map(str,value))+'"\n')
+                outf.write(', '.join(map(str, value)) + '"\n')
         outf.write("\n")
 
-def writeallinputfiles(iso=False,alt_soec=False,alt_rho=False):
+
+def writeallinputfiles(iso=False, alt_soec=False, alt_rho=False):
     '''Calls writeinputfile() for all metals and slip systems defined in the dictionaries of metal_data.py.
-       Additional options 'iso', 'alt_soec', and 'alt_rho' are passed on to that function.'''
+    Additional options 'iso', 'alt_soec', and 'alt_rho' are passed on to that function.'''
     if iso:
         for X in all_metals.intersection(ISO_c44):
-            writeinputfile(X,iso=iso,alt_soec=alt_soec,alt_rho=alt_rho)
+            writeinputfile(X, iso=iso, alt_soec=alt_soec, alt_rho=alt_rho)
     else:
         for X in fcc_metals:
-            writeinputfile(X,alt_soec=alt_soec,alt_rho=alt_rho)
+            writeinputfile(X, alt_soec=alt_soec, alt_rho=alt_rho)
         for X in tetr_metals:
             nslip = 3
-            if X in bct_metals: nslip=10
+            if X in bct_metals:
+                nslip = 10
             for i in range(nslip):
-                islip = str(i+1)
-                writeinputfile(X,X+islip,tetrslip=islip,alt_soec=alt_soec,alt_rho=alt_rho)
+                islip = str(i + 1)
+                writeinputfile(X, X + islip, tetrslip=islip, alt_soec=alt_soec, alt_rho=alt_rho)
         for X in bcc_metals:
-            writeinputfile(X,X+"110",alt_soec=alt_soec,alt_rho=alt_rho)
-            writeinputfile(X,X+"112",bccslip="112",alt_soec=alt_soec,alt_rho=alt_rho)
-            writeinputfile(X,X+"123",bccslip="123",alt_soec=alt_soec,alt_rho=alt_rho)
+            writeinputfile(X, X + "110", alt_soec=alt_soec, alt_rho=alt_rho)
+            writeinputfile(X, X + "112", bccslip="112", alt_soec=alt_soec, alt_rho=alt_rho)
+            writeinputfile(X, X + "123", bccslip="123", alt_soec=alt_soec, alt_rho=alt_rho)
         for X in hcp_metals:
-            writeinputfile(X,X+"basal",alt_soec=alt_soec,alt_rho=alt_rho)
-            writeinputfile(X,X+"prismatic",hcpslip="prismatic",alt_soec=alt_soec,alt_rho=alt_rho)
-            writeinputfile(X,X+"pyramidal",hcpslip="pyramidal",alt_soec=alt_soec,alt_rho=alt_rho)
+            writeinputfile(X, X + "basal", alt_soec=alt_soec, alt_rho=alt_rho)
+            writeinputfile(X, X + "prismatic", hcpslip="prismatic", alt_soec=alt_soec, alt_rho=alt_rho)
+            writeinputfile(X, X + "pyramidal", hcpslip="pyramidal", alt_soec=alt_soec, alt_rho=alt_rho)
