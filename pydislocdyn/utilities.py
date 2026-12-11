@@ -565,7 +565,7 @@ class material_data:
             # convert from legacy format
             inputdata['lattice'] = {'a':inputdata.pop('a'), 'b':inputdata.pop('lcb',None), 'c':inputdata.pop('c',None),
                                     'alpha':inputdata.pop('alpha',None), 'beta':inputdata.pop('beta',None),
-                                    'gamma':inputdata.pop('gamma',None)}
+                                    'gamma':inputdata.pop('gamma',None)}  # fmt: skip
             inputdata['lattice'] = {k: v for k, v in inputdata['lattice'].items() if v is not None}
             inputdata['soec'] = {k: inputdata.pop(k, None) for k in soecnames}
             inputdata['soec'] = {k: v for k, v in inputdata['soec'].items() if v is not None}

@@ -262,7 +262,7 @@ class metal_props:
         """
         inc = {'name', 'sym', 'b', 'n0', 'Millerb', 'Millern0', 'burgers', 'ac', 'bc', 'cc', 'alphac', 'betac', 'gammac',
                'T', 'Tm', 'alpha_a', 'rho', 'lam', 'mu', 'c11', 'c12', 'c13', 'c33', 'c44', 'c66', 'cij', 
-               'c111', 'c112', 'c113', 'c123', 'c133', 'c144', 'c155', 'c166', 'c222', 'c333', 'c344', 'c366', 'c456', 'cijk'}
+               'c111', 'c112', 'c113', 'c123', 'c133', 'c144', 'c155', 'c166', 'c222', 'c333', 'c344', 'c366', 'c456', 'cijk'}  # fmt: skip
         mydict = {k: v for k, v in self.__dict__.items() if k in inc and v is not None}
         keys = mydict.keys()
         # convert keys from internal rep. to file rep. and remove auto-generated ones:
