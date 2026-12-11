@@ -1,39 +1,49 @@
 # Compilation of various useful data for metals; all numbers are given in SI units
 # Author: Daniel N. Blaschke
 # Copyright (c) 2018, Triad National Security, LLC. All rights reserved.
-# Date: Nov. 3, 2017 - Dec. 10, 2026
-'''This module contains dictionaries of various material properties. Use function 'writeinputfile' to write a PyDislocDyn input file for a specific metal predefined in this module.
+# Date: Nov. 3, 2017 - Dec. 11, 2026
+"""This module contains dictionaries of various material properties; all numbers are given in SI units.
+Use function 'writeinputfile' to write a PyDislocDyn input file for a specific metal predefined in this module.
 
 References for the data included in these dictionaries (see the manual and its bibliography for further details):
 Dictionaries containing effective isotropic elastic constants for polycrystals start with "ISO_" in their names.
-Effective isotropic SOEC (in Pa) at room temperature for polycrystals taken from Hertzberg 2012, from Kaye & Laby online (https://web.archive.org/web/20190506031327/http://www.kayelaby.npl.co.uk/),
-from the CRC handbook (hbcp.chemnetbase.com), from Smith, Stern, Stephens 1966 (Mo), and from G.V. Samsonov, Handbook of the Physiochemical Properties of the Elements 1968 (Be, Co, Pd, Sc, Zr).
-Effective isotropic TOEC (in Pa) at room temperature for polycrystals in Murnaghan notation: Reddy 1976 (Al), Seeger & Buck 1960 (Cu, Fe), and Graham, Nadler, & Chang 1968 (Nb);
+Effective isotropic SOEC (in Pa) at room temperature for polycrystals taken from Hertzberg 2012,
+from Kaye & Laby online (https://web.archive.org/web/20190506031327/http://www.kayelaby.npl.co.uk/),
+from the CRC handbook (hbcp.chemnetbase.com), from Smith, Stern, Stephens 1966 (Mo),
+and from G.V. Samsonov, Handbook of the Physiochemical Properties of the Elements 1968 (Be, Co, In, K, Pd, Sc, Zr), https://doi.org/10.1007/978-1-4684-6066-7.
+Effective isotropic TOEC (in Pa) at room temperature for polycrystals in Murnaghan notation: Reddy 1976 (Al),
+Seeger & Buck 1960 (Cu, Fe), and Graham, Nadler, & Chang 1968 (Nb);
 in standard notation taken from Smith, Stern, Stephens 1966 (Mg, Mo, W) and Kiewel, Fritsche, Reinert 1996 (Ag, Au, Ni, Co, Zn, Sn).
 (We convert all sets to the other notation so that they are available in all dictionaries on isotropic TOEC.)
 
-Various quantities at room temperature are from the CRC handbook (hbcp.chemnetbase.com), 98th--104th ed. ("Crystal Structure Parameters of the Elements" for a, "Thermal and Physical Properties of Metals" for alpha_a, T_m, and rho,
+Various quantities at room temperature are from the CRC handbook (hbcp.chemnetbase.com), 98th--104th ed.
+("Crystal Structure Parameters of the Elements" for a, "Thermal and Physical Properties of Metals" for alpha_a, T_m, and rho,
 and "Elastic Constants for Single Crystals" for cii and rho_sc (single crystal), except Sc from Singh, Rathore & Agrawal 1992).
-Errata: c12['Cu'] is corrected using the original reference, Epstein & Carlson 1965; c44['W'] is corrected using the original reference, Lowrie & Gonas 1967.
+Errata: c12['Cu'] is corrected using the original reference, Epstein & Carlson 1965;
+c44['W'] is corrected using the original reference, Lowrie & Gonas 1967.
 The dictionaries containing single crystal SOEC from the CRC handbook start with "CRC_" in their names.
-An alternative set of single crystal SOEC (in Pa) at room temperature for selected cubic crystals is given by dictionaries starting with "THLPG_" in their names.
-The latter are from Thomas 1968 (Al), Hiki & Granato 1966 (Ag, Au, Cu), Leese & Lord 1968 (Fe), Voronov et al. 1978 (Mo), Graham, Nadler, & Chang 1968 (Nb) and Alers, Neighbours, & Sato 1960 (Ni)
+An alternative set of single crystal SOEC (in Pa) at room temperature for selected cubic crystals is
+given by dictionaries starting with "THLPG_" in their names. The latter are from Thomas 1968 (Al), Hiki & Granato 1966 (Ag, Au, Cu),
+Leese & Lord 1968 (Fe), Voronov et al. 1978 (Mo), Graham, Nadler, & Chang 1968 (Nb) and Alers, Neighbours, & Sato 1960 (Ni).
 
-TOEC (in Pa) at room temperature from Thomas 1968 (Al), Saunders & Yogurtcu 1986 (Cd), Yogurtcu, Saunders, Riedi 1985 (Co), Hiki & Granato 1966 (Ag, Au, Cu), Jiles & Palmer 1981 (Er), Powell & Skove 1984 (Fe), Naimon 1971 (Mg),
-Voronov et al. 1978 (Mo), Graham, Nadler, & Chang 1968 (Nb), Riley & Skove 1973 (Ni), Swartz, Chua, & Elbaum 1972 (Sn),  Ramji Rao & Menon 1973 (Ti), Swartz & Elbaum 1970 (Zn), and Singh, Rathore & Agrawal 1992 (Sc, Zr),
-Srinivasan & Girirajan 1973 (K), Ramji Rao & Ramanan 1980 (Be), Vekilov, Krasilnikov, Lugovskoy, & Lozovik 2016 (W), Suzuki 1971 (Pb), Krasilnikov, Vekilov & Mosyagin 2012 (Ta)
+TOEC (in Pa) at room temperature from Thomas 1968 (Al), Saunders & Yogurtcu 1986 (Cd), Yogurtcu, Saunders, Riedi 1985 (Co),
+Hiki & Granato 1966 (Ag, Au, Cu), Jiles & Palmer 1981 (Er), Powell & Skove 1984 (Fe), Naimon 1971 (Mg), Voronov et al. 1978 (Mo),
+Graham, Nadler, & Chang 1968 (Nb), Riley & Skove 1973 (Ni), Swartz, Chua, & Elbaum 1972 (Sn),  Ramji Rao & Menon 1973 (Ti),
+Swartz & Elbaum 1970 (Zn), and Singh, Rathore & Agrawal 1992 (Sc, Zr), Srinivasan & Girirajan 1973 (K), Ramji Rao & Ramanan 1980 (Be),
+Vekilov, Krasilnikov, Lugovskoy, & Lozovik 2016 (W), Suzuki 1971 (Pb), Krasilnikov, Vekilov & Mosyagin 2012 (Ta).
 TOEC data for Be, Pb, Sc, Ta, Zr, and W are from ab initio calculations at 0 or low pressure, all others were measured, see resp. references above.
-'''
+"""
 
 #################################
 from fractions import Fraction
 import numpy as np
 
-ISO_c44 = {'Ag':30.3e9, 'Al':26.1e9, 'Au':27.0e9, 'Be':132e9, 'Cd':19.2e9, 'Co':74.8e9, 'Cr':115.4e9, 'Cu':48.3e9, 'Er':28.3e9, 'Fe':81.6e9, 'Mg':17.3e9, 'Mo':124e9,
-           'Nb':37.5e9, 'Ni':76.0e9, 'Pb':5.59e9, 'Pd':43.7e9, 'Pt':61.0e9, 'Sc':29.4e9, 'Sn':18.4e9, 'Ta':69.2e9, 'Ti':43.8e9, 'V':46.7e9, 'W':160.6e9, 'Zn':43.4e9, 'Zr':36.0e9}  # fmt: skip
-ISO_nu = {'Ag':0.367, 'Al':0.345, 'Au':0.440, 'Be':0.032, 'Co':0.310, 'Cd':0.300, 'Cr':0.210, 'Cu':0.343, 'Fe':0.293, 'Mg':0.291, 'Nb':0.397,
-          'Ni':0.312, 'Pd':0.390, 'Sc':0.309, 'Sn':0.357, 'Ta':0.342, 'Ti':0.321, 'W':0.280, 'Zn':0.249, 'Zr':0.330}  # fmt: skip
-ISO_bulk = {'Er': 44.4e9, 'Mo': 178e9 + (2 / 3) * 124e9, 'Pb': 45.8e9, 'Pt': 228.0e9, 'V': 158e9}
+ISO_c44 = {'Ag': 30.3e9, 'Al': 26.1e9, 'Au': 27.0e9, 'Be': 132e9, 'Cd': 19.2e9, 'Co': 74.8e9, 'Cr': 115.4e9, 'Cu': 48.3e9, 'Er': 28.3e9,
+           'Fe': 81.6e9, 'In': 3.62e9, 'K': 1.27e9, 'Mg': 17.3e9, 'Mo': 124e9, 'Nb': 37.5e9, 'Ni': 76.0e9, 'Pb': 5.59e9, 'Pd': 43.7e9, 'Pt': 61.0e9,
+           'Sc': 29.4e9, 'Sn': 18.4e9, 'Ta': 69.2e9, 'Ti': 43.8e9, 'V': 46.7e9, 'W': 160.6e9, 'Zn': 43.4e9, 'Zr': 36.0e9}  # fmt: skip
+ISO_nu = {'Ag': 0.367, 'Al': 0.345, 'Au': 0.440, 'Be': 0.032, 'Co': 0.310, 'Cd': 0.300, 'Cr': 0.210, 'Cu': 0.343, 'Fe': 0.293, 'Mg': 0.291,
+          'Nb': 0.397, 'Ni': 0.312, 'Pd': 0.390, 'Sc': 0.309, 'Sn': 0.357, 'Ta': 0.342, 'Ti': 0.321, 'W': 0.280, 'Zn': 0.249, 'Zr': 0.330}  # fmt: skip
+ISO_bulk = {'Er': 44.4e9, 'In': 1e11 / 2.75, 'K': 1e11 / 23.8, 'Mo': 178e9 + (2 / 3) * 124e9, 'Pb': 45.8e9, 'Pt': 228.0e9, 'V': 158e9}
 ISO_c11 = {}
 ISO_c12 = {}
 for X, Y in ISO_nu.items():
@@ -243,11 +253,13 @@ example_slip_planes = {
 
 
 def writeinputfile(
-    X, fname='auto', iso=False, bccslip='110', hcpslip='basal', tetrslip="1", alt_soec=False, alt_rho=False, Millerb=None, Millern0=None
+    X, fname='auto', iso=False, writeLame=True, bccslip='110', hcpslip='basal', tetrslip="1", alt_soec=False, alt_rho=False, Millerb=None, Millern0=None
 ):
     '''
     Write selected data of metal X to a text file in a format key = value that can be read and understood by other parts of PyDislocDyn.
     Boolean option 'iso' is used to choose between writing single crystal values (default) and polycrystal (isotropic) averages.
+    If iso=False and writeLame=True, isotropic Lame constants will be included as well (needed for average sound speeds).
+    Note: the code will average over single crystal SOEC if the latter are omitted in the input file.
     To choose between various predefined slip systems, use options 'bccslip'='110' (default), '112', or '123' and 'hcpslip'='basal' (default),
     'prismatic', or 'pyramidal'.
     By setting 'alt_soec=True', one may swap out the CRC handbook values of SOECs for some fcc metals with alternative ones (see THLPG dictionaries).
@@ -302,7 +314,7 @@ def writeinputfile(
             val = soec_c2[X]
             if val is not None:
                 outf.write(f'{c2} = {val:e}\n')
-        if X in ISO_c44 and not iso:
+        if X in ISO_c44 and writeLame and not iso:
             outf.write("## optional - if omitted, averages will be used:\n")
             outf.write(f'lam = {ISO_c12[X]:e}\n')
             outf.write(f'mu = {ISO_c44[X]:e}\n')
@@ -330,27 +342,27 @@ def writeinputfile(
         outf.write("\n")
 
 
-def writeallinputfiles(iso=False, alt_soec=False, alt_rho=False):
+def writeallinputfiles(iso=False, writeLame=True, alt_soec=False, alt_rho=False):
     '''Calls writeinputfile() for all metals and slip systems defined in the dictionaries of metal_data.py.
     Additional options 'iso', 'alt_soec', and 'alt_rho' are passed on to that function.'''
     if iso:
         for X in all_metals.intersection(ISO_c44):
-            writeinputfile(X, iso=iso, alt_soec=alt_soec, alt_rho=alt_rho)
+            writeinputfile(X, iso=iso, writeLame = writeLame, alt_soec=alt_soec, alt_rho=alt_rho)
     else:
         for X in fcc_metals:
-            writeinputfile(X, alt_soec=alt_soec, alt_rho=alt_rho)
+            writeinputfile(X, writeLame = writeLame, alt_soec=alt_soec, alt_rho=alt_rho)
         for X in tetr_metals:
             nslip = 3
             if X in bct_metals:
                 nslip = 10
             for i in range(nslip):
                 islip = str(i + 1)
-                writeinputfile(X, X + islip, tetrslip=islip, alt_soec=alt_soec, alt_rho=alt_rho)
+                writeinputfile(X, fname = X + islip, writeLame = writeLame, tetrslip=islip, alt_soec=alt_soec, alt_rho=alt_rho)
         for X in bcc_metals:
-            writeinputfile(X, X + "110", alt_soec=alt_soec, alt_rho=alt_rho)
-            writeinputfile(X, X + "112", bccslip="112", alt_soec=alt_soec, alt_rho=alt_rho)
-            writeinputfile(X, X + "123", bccslip="123", alt_soec=alt_soec, alt_rho=alt_rho)
+            writeinputfile(X, fname = X + "110", writeLame = writeLame, alt_soec=alt_soec, alt_rho=alt_rho)
+            writeinputfile(X, fname = X + "112", writeLame = writeLame, bccslip="112", alt_soec=alt_soec, alt_rho=alt_rho)
+            writeinputfile(X, fname = X + "123", writeLame = writeLame, bccslip="123", alt_soec=alt_soec, alt_rho=alt_rho)
         for X in hcp_metals:
-            writeinputfile(X, X + "basal", alt_soec=alt_soec, alt_rho=alt_rho)
-            writeinputfile(X, X + "prismatic", hcpslip="prismatic", alt_soec=alt_soec, alt_rho=alt_rho)
-            writeinputfile(X, X + "pyramidal", hcpslip="pyramidal", alt_soec=alt_soec, alt_rho=alt_rho)
+            writeinputfile(X, fname = X + "basal", writeLame = writeLame, alt_soec=alt_soec, alt_rho=alt_rho)
+            writeinputfile(X, fname = X + "prismatic", writeLame = writeLame, hcpslip="prismatic", alt_soec=alt_soec, alt_rho=alt_rho)
+            writeinputfile(X, fname = X + "pyramidal", writeLame = writeLame, hcpslip="pyramidal", alt_soec=alt_soec, alt_rho=alt_rho)

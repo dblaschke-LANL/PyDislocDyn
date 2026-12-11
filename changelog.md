@@ -6,6 +6,7 @@ Features and improvements:
 
  - `dislocdynlib`:
      * new minimizer `minimize_fmin()` for use in `computevcrit()` implemented (requires package `fmin`) and additional options for `computevcrit()`
+ - include additional data in dictionaries
 
 Fix:
 
