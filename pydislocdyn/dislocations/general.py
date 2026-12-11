@@ -1187,13 +1187,9 @@ def computeuij_acc_edge(a, beta, burgers, C2p, rho, phi, r, eta_kw=None, etapr_k
                 Jacobian[i] = complex(dLdT_all[i](lam[i], x, y))
                 mu[i] = complex(muovlam[i] * lam[i])
                 if (
-                    np.sign(y) >= 0
-                    and np.sign(np.imag(muovlam[i])) == np.sign(np.imag(lam[i]))
-                    or np.sign(y) < 0
-                    and np.sign(np.imag(muovlam[i])) != np.sign(np.imag(lam[i]))
-                    or np.sign(np.imag(lam[i])) == 0
-                    and np.sign(np.imag(muovlam[i])) > 0
-                    and abs(y) < 1e-18
+                    (np.sign(y) >= 0 and np.sign(np.imag(muovlam[i])) == np.sign(np.imag(lam[i])))
+                    or (np.sign(y) < 0 and np.sign(np.imag(muovlam[i])) != np.sign(np.imag(lam[i])))
+                    or (np.sign(np.imag(lam[i])) == 0 and np.sign(np.imag(muovlam[i])) > 0 and abs(y) < 1e-18)
                 ):
                     coeff[i] = False  # also treat special case at origin / y=0 where lam can become real
             lam = lam[coeff]
